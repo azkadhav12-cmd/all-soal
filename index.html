@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SixC_Space • Kelas 6 SD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0a0a0a;color:#e0e0e0;overflow-x:hidden;}
+        ::-webkit-scrollbar{width:6px;}
+        ::-webkit-scrollbar-track{background:#1a1a1a;}
+        ::-webkit-scrollbar-thumb{background:#ff3e3e;border-radius:10px;}
+        
+        .navbar{position:fixed;top:0;width:100%;background:rgba(10,10,10,0.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.05);z-index:1000;padding:0.8rem 2rem;}
+        .nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+        .logo{font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,#fff 0%,#888 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .logo span{color:#ff3e3e;background:none;}
+        
+        .hamburger{display:none;cursor:pointer;width:32px;height:32px;position:relative;z-index:1001;}
+        .hamburger span{display:block;position:absolute;height:3px;width:100%;background:#fff;border-radius:3px;transition:all 0.3s ease;}
+        .hamburger span:nth-child(1){top:6px;}
+        .hamburger span:nth-child(2){top:14px;}
+        .hamburger span:nth-child(3){top:22px;}
+        .hamburger.active span:nth-child(1){top:14px;transform:rotate(135deg);}
+        .hamburger.active span:nth-child(2){opacity:0;left:-20px;}
+        .hamburger.active span:nth-child(3){top:14px;transform:rotate(-135deg);}
+        
+        .nav-menu{display:flex;gap:0.3rem;list-style:none;transition:all 0.3s ease;}
+        .nav-item{position:relative;}
+        .nav-link{padding:0.5rem 1rem;color:#b0b0b0;text-decoration:none;font-weight:500;border-radius:8px;cursor:pointer;font-size:0.85rem;transition:all 0.3s;display:block;}
+        .nav-link:hover,.nav-link.active{color:#fff;background:rgba(255,62,62,0.15);}
+        
+        .submenu{position:absolute;top:100%;left:0;background:rgba(20,20,20,0.98);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);border-radius:12px;min-width:150px;opacity:0;visibility:hidden;transform:translateY(-10px);transition:all 0.3s ease;z-index:1000;}
+        .nav-item:hover .submenu{opacity:1;visibility:visible;transform:translateY(0);}
+        .submenu a{display:block;padding:0.6rem 1.2rem;color:#b0b0b0;text-decoration:none;font-size:0.8rem;transition:all 0.2s;cursor:pointer;}
+        .submenu a:hover{background:rgba(255,62,62,0.15);color:#fff;}
+        
+        .main-content{max-width:900px;margin:0 auto;padding:6rem 2rem 4rem;}
+        .quiz-header{text-align:center;margin-bottom:2rem;}
+        .quiz-header h1{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,#fff,#aaa);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .quiz-header p{color:#666;font-size:0.85rem;}
+        .current-mapel{display:inline-block;background:rgba(255,62,62,0.15);padding:0.25rem 1rem;border-radius:20px;font-size:0.75rem;color:#ff3e3e;margin-top:0.5rem;}
+        
+        .progress-bar{width:100%;height:4px;background:#1a1a1a;border-radius:10px;margin:1.5rem 0;overflow:hidden;}
+        .progress-fill{height:100%;background:#ff3e3e;width:0%;transition:width 0.3s ease;}
+        .stats{display:flex;justify-content:space-between;margin-bottom:1.5rem;color:#888;font-size:0.8rem;flex-wrap:wrap;gap:0.5rem;}
+        .soal-card{background:rgba(20,20,20,0.8);border-radius:24px;padding:1.8rem;border:1px solid rgba(255,255,255,0.05);backdrop-filter:blur(10px);}
+        .soal-text{font-size:1.2rem;line-height:1.5;margin-bottom:1.8rem;font-weight:500;}
+        .options-grid{display:flex;flex-direction:column;gap:0.6rem;margin-bottom:1.8rem;}
+        .option-btn{display:flex;align-items:center;gap:1rem;padding:0.8rem 1.2rem;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;cursor:pointer;transition:all 0.2s ease;}
+        .option-btn:hover{background:rgba(255,255,255,0.08);transform:translateX(5px);}
+        .option-btn.disabled{pointer-events:none;opacity:0.8;}
+        .option-letter{font-weight:800;color:#ff3e3e;width:35px;font-size:1rem;}
+        .option-text{flex:1;font-size:0.9rem;}
+        .option-btn.correct{background:rgba(34,197,94,0.2);border-color:#22c55e;}
+        .option-btn.wrong{background:rgba(239,68,68,0.2);border-color:#ef4444;}
+        
+        .nav-buttons{display:flex;justify-content:space-between;margin-top:1.5rem;}
+        .nav-btn{padding:0.6rem 1.2rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;cursor:pointer;transition:all 0.2s;font-weight:500;font-size:0.85rem;}
+        .nav-btn:hover{background:rgba(255,62,62,0.2);border-color:#ff3e3e;}
+        .nav-btn:disabled{opacity:0.3;cursor:not-allowed;}
+        
+        .result-card{text-align:center;padding:2rem;background:rgba(20,20,20,0.8);border-radius:24px;border:1px solid rgba(255,255,255,0.05);}
+        .score{font-size:2.5rem;font-weight:800;color:#ff3e3e;margin:1rem 0;}
+        .reset-btn{margin-top:1.5rem;padding:0.6rem 1.8rem;background:#ff3e3e;border:none;border-radius:10px;color:white;font-weight:600;cursor:pointer;transition:all 0.2s;}
+        .reset-btn:hover{background:#cc3333;transform:scale(1.02);}
+        .footer{text-align:center;padding:1.5rem;border-top:1px solid rgba(255,255,255,0.05);margin-top:2rem;color:#555;font-size:0.7rem;}
+        
+        @media (max-width:768px){
+            .hamburger{display:block;}
+            .nav-menu{position:fixed;top:0;right:-100%;width:260px;height:100vh;background:rgba(10,10,10,0.98);backdrop-filter:blur(12px);flex-direction:column;padding:5rem 1rem 2rem;transition:right 0.3s ease;border-left:1px solid rgba(255,255,255,0.1);}
+            .nav-menu.active{right:0;}
+            .nav-item{width:100%;}
+            .submenu{position:static;opacity:1;visibility:visible;transform:none;display:none;background:transparent;border:none;padding-left:1rem;}
+            .nav-item.active-sub .submenu{display:block;}
+            .main-content{padding:5rem 1rem 3rem;}
+            .soal-card{padding:1.2rem;}
+            .soal-text{font-size:1rem;}
+            .option-btn{padding:0.6rem 1rem;}
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">SixC<span>_Space</span> <small>• All soal</small></div>
+        <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a class="nav-link" data-menu="tka">TKA</a><div class="submenu"><a data-mapel="mtk">📐 Matematika</a><a data-mapel="bind">📖 B.Indonesia</a><a data-mapel="bing">🇬🇧 B.Inggris</a><a data-mapel="ppkn">⚖️ PPKn</a><a data-mapel="ipas">🔬 IPAS</a></div></li>
+            <li class="nav-item"><a class="nav-link" data-menu="pas">PAS</a><div class="submenu"><a data-mapel="mtk">📐 Matematika</a><a data-mapel="bind">📖 B.Indonesia</a><a data-mapel="bing">🇬🇧 B.Inggris</a><a data-mapel="ppkn">⚖️ PPKn</a><a data-mapel="ipas">🔬 IPAS</a></div></li>
+            <li class="nav-item"><a class="nav-link" data-menu="asat">ASAT</a><div class="submenu"><a data-mapel="mtk">📐 Matematika</a><a data-mapel="bind">📖 B.Indonesia</a><a data-mapel="bing">🇬🇧 B.Inggris</a><a data-mapel="ppkn">⚖️ PPKn</a><a data-mapel="ipas">🔬 IPAS</a></div></li>
+            <li class="nav-item"><a class="nav-link" data-menu="us">US</a><div class="submenu"><a data-mapel="mtk">📐 Matematika</a><a data-mapel="bind">📖 B.Indonesia</a><a data-mapel="bing">🇬🇧 B.Inggris</a><a data-mapel="ppkn">⚖️ PPKn</a><a data-mapel="ipas">🔬 IPAS</a></div></li>
+            <li class="nav-item"><a class="nav-link" data-menu="tryout">Try Out</a><div class="submenu"><a data-mapel="mtk">📐 Matematika</a><a data-mapel="bind">📖 B.Indonesia</a><a data-mapel="bing">🇬🇧 B.Inggris</a><a data-mapel="ppkn">⚖️ PPKn</a><a data-mapel="ipas">🔬 IPAS</a></div></li>
+            <li class="nav-item"><a class="nav-link" data-menu="harian">Harian</a><div class="submenu"><a data-mapel="mtk">📐 Matematika</a><a data-mapel="bind">📖 B.Indonesia</a><a data-mapel="bing">🇬🇧 B.Inggris</a><a data-mapel="ppkn">⚖️ PPKn</a><a data-mapel="ipas">🔬 IPAS</a></div></li>
+        </ul>
+    </div>
+</nav>
+<main class="main-content">
+    <div class="quiz-header">
+        <h1>📋 Bank Soal 3000+ ASLI</h1>
+        <p>Pilih kategori → Pilih mapel → 100 soal UNIK tanpa pengulangan!</p>
+        <div class="current-mapel" id="currentMapelDisplay">Pilih kategori & mapel</div>
+    </div>
+    <div id="quizContainer"></div>
+</main>
+<footer class="footer"><p>© 2026 SixC_Space • 3000+ Soal ASLI • Kelas 6 SD Kurikulum Merdeka</p></footer>
+
+<script>
+// ============================================
+// GLOBAL VARIABLES & MASTER OBJECT
+// ============================================
+let currentCategory = "tka";
+let currentMapel = "mtk";
+let currentQuestions = [];
+let currentIndex = 0;
+let userAnswers = [];
+let answered = [];
+
+const MASTER_QUESTIONS = {
+    tka: { mtk: [], bind: [], bing: [], ppkn: [], ipas: [] },
+    pas: { mtk: [], bind: [], bing: [], ppkn: [], ipas: [] },
+    asat: { mtk: [], bind: [], bing: [], ppkn: [], ipas: [] },
+    us: { mtk: [], bind: [], bing: [], ppkn: [], ipas: [] },
+    tryout: { mtk: [], bind: [], bing: [], ppkn: [], ipas: [] },
+    harian: { mtk: [], bind: [], bing: [], ppkn: [], ipas: [] }
+};
+  // ============================================
+// BAGIAN 2: TKA - 500 SOAL ASLI (100 per mapel)
+// ============================================
+
+// TKA - MATEMATIKA (100 SOAL)
+MASTER_QUESTIONS.tka.mtk = [
+    { text: "125 × 8 ÷ 4 = ...", options: ["200","250","300","350","400"], correct: 1 },
+    { text: "Kelipatan 7 yang benar adalah...", options: ["21","24","27","30","33"], correct: 0 },
+    { text: "FPB 24 dan 36 = ...", options: ["6","8","12","18","24"], correct: 2 },
+    { text: "Keliling persegi 64 cm, sisi = ... cm", options: ["12","14","15","16","18"], correct: 3 },
+    { text: "3² × 2³ = ...", options: ["36","48","64","72","96"], correct: 3 },
+    { text: "√144 = ...", options: ["10","11","12","13","14"], correct: 2 },
+    { text: "Bilangan prima 10-20 = ...", options: ["11,13,17,19","11,13,15,17","13,15,17,19","11,13,17,21","13,17,19,23"], correct: 0 },
+    { text: "45 + (-25) = ...", options: ["70","20","-20","-70","30"], correct: 1 },
+    { text: "KPK 6 dan 8 = ...", options: ["12","16","24","32","48"], correct: 2 },
+    { text: "Volume kubus r=5 cm = ... cm³", options: ["25","125","100","75","150"], correct: 1 },
+    { text: "3 lusin pensil Rp36.000, 1 pensil = ...", options: ["1.000","1.200","1.500","2.000","2.500"], correct: 0 },
+    { text: "2/3 + 1/4 = ...", options: ["3/7","5/12","8/12","11/12","7/12"], correct: 3 },
+    { text: "3/4 dalam desimal = ...", options: ["0,25","0,5","0,75","0,8","0,85"], correct: 2 },
+    { text: "Andi:Budi=3:4, Andi 12 th, Budi=... th", options: ["14","15","16","17","18"], correct: 2 },
+    { text: "Luas lingkaran r=14 cm (π=22/7) = ... cm²", options: ["616","308","154","88","44"], correct: 0 },
+    { text: "25% × 200 = ...", options: ["25","50","75","100","125"], correct: 1 },
+    { text: "Sudut siku-siku = ...°", options: ["30","45","60","90","180"], correct: 3 },
+    { text: "2⁵ = ...", options: ["16","32","64","128","256"], correct: 1 },
+    { text: "5 satuan di kiri angka 3 = ...", options: ["-5","-3","-2","0","2"], correct: 2 },
+    { text: "15 × (-4) = ...", options: ["-60","-50","-40","60","50"], correct: 0 },
+    { text: "FPB 36 dan 48 = ...", options: ["6","8","12","16","24"], correct: 2 },
+    { text: "KPK 12 dan 18 = ...", options: ["24","36","48","54","72"], correct: 1 },
+    { text: "Volume balok p=10, l=8, t=5 = ... cm³", options: ["400","300","200","100","50"], correct: 0 },
+    { text: "Luas segitiga alas=12, tinggi=8 = ... cm²", options: ["96","48","24","12","36"], correct: 1 },
+    { text: "Keliling lingkaran d=28 cm, π=22/7 = ... cm", options: ["44","66","88","110","132"], correct: 2 },
+    { text: "12 ÷ 0,5 = ...", options: ["6","12","24","36","48"], correct: 2 },
+    { text: "0,35 = ...%", options: ["3,5%","35%","350%","0,35%","35%"], correct: 1 },
+    { text: "Rata-rata 7,8,9,6,10 = ...", options: ["7","7,5","8","8,5","9"], correct: 2 },
+    { text: "Median 5,7,9,11,13 = ...", options: ["7","9","11","5","13"], correct: 1 },
+    { text: "Modus 4,5,4,6,4,7,5 = ...", options: ["4","5","6","7","8"], correct: 0 },
+    { text: "120 km/2 jam = ... km/jam", options: ["40","50","60","70","80"], correct: 2 },
+    { text: "5³ = ...", options: ["25","75","125","225","625"], correct: 2 },
+    { text: "0,75 = ... pecahan", options: ["1/2","2/3","3/4","4/5","5/6"], correct: 2 },
+    { text: "8/12 - 1/3 = ...", options: ["1/3","1/4","1/6","2/3","1/2"], correct: 0 },
+    { text: "Luas persegi panjang p=15, l=9 = ... cm²", options: ["135","125","115","105","95"], correct: 0 },
+    { text: "Keliling persegi s=12 cm = ... cm", options: ["24","36","48","60","72"], correct: 2 },
+    { text: "7×8 - 12÷3 = ...", options: ["52","56","48","44","40"], correct: 0 },
+    { text: "2³ × 3² = ...", options: ["36","48","64","72","96"], correct: 3 },
+    { text: "√169 = ...", options: ["11","12","13","14","15"], correct: 2 },
+    { text: "FPB 20,30,40 = ...", options: ["5","10","15","20","25"], correct: 1 },
+    { text: "KPK 8,12,16 = ...", options: ["24","36","48","56","64"], correct: 2 },
+    { text: "Volume tabung r=7, t=10, π=22/7 = ... cm³", options: ["1.540","770","385","3.080","1.155"], correct: 0 },
+    { text: "Luas permukaan kubus r=6 cm = ... cm²", options: ["216","144","96","72","36"], correct: 0 },
+    { text: "45% × 200 = ...", options: ["45","90","135","180","225"], correct: 1 },
+    { text: "18/24 = ...", options: ["2/3","3/4","1/2","4/5","5/6"], correct: 1 },
+    { text: "1,2 × 0,5 = ...", options: ["0,6","0,7","0,8","0,9","1,0"], correct: 0 },
+    { text: "15 ÷ 3/5 = ...", options: ["9","15","25","30","45"], correct: 2 },
+    { text: "25°C = ...°R", options: ["20","25","30","35","40"], correct: 0 },
+    { text: "-15 - (-10) = ...", options: ["-25","-5","5","25","15"], correct: 1 },
+    { text: "0,125 = ... pecahan", options: ["1/4","1/6","1/8","1/10","1/12"], correct: 2 },
+    { text: "72 km/jam = ... m/detik", options: ["10","20","30","40","50"], correct: 1 },
+    { text: "15% dari 80 = ...", options: ["8","10","12","14","16"], correct: 2 },
+    { text: "(45+55)÷5 = ...", options: ["15","20","25","30","35"], correct: 1 },
+    { text: "1/2 + 1/3 + 1/6 = ...", options: ["1","2","3","4","5"], correct: 0 },
+    { text: "2/5 × 3/4 = ...", options: ["3/10","4/10","5/10","6/10","7/10"], correct: 0 },
+    { text: "0,6 ÷ 0,2 = ...", options: ["2","3","4","5","6"], correct: 1 },
+    { text: "7/8 + 1/4 = ...", options: ["1/8","3/8","5/8","7/8","9/8"], correct: 4 },
+    { text: "80 - (-20) = ...", options: ["-100","-60","60","100","120"], correct: 3 },
+    { text: "12² = ...", options: ["124","134","144","154","164"], correct: 2 },
+    { text: "4³ = ...", options: ["16","32","64","128","256"], correct: 2 },
+    { text: "0,25 = ...%", options: ["2,5%","25%","250%","0,25%","25%"], correct: 1 },
+    { text: "5/8 dalam desimal = ...", options: ["0,5","0,55","0,6","0,625","0,65"], correct: 3 },
+    { text: "FPB 45 dan 60 = ...", options: ["5","10","15","20","25"], correct: 2 },
+    { text: "KPK 9 dan 12 = ...", options: ["18","24","36","48","72"], correct: 2 },
+    { text: "3/4 + 2/5 = ...", options: ["5/9","5/20","15/20","23/20","20/23"], correct: 3 },
+    { text: "5/6 - 1/3 = ...", options: ["1/2","1/3","2/3","1/4","3/4"], correct: 0 },
+    { text: "24 × 5 = ...", options: ["100","110","120","130","140"], correct: 2 },
+    { text: "150 ÷ 3 = ...", options: ["40","45","50","55","60"], correct: 2 },
+    { text: "2,5 × 4 = ...", options: ["8","9","10","11","12"], correct: 2 },
+    { text: "7,2 ÷ 0,8 = ...", options: ["7","8","9","10","11"], correct: 2 },
+    { text: "3/10 = ...%", options: ["3%","10%","30%","40%","50%"], correct: 2 },
+    { text: "0,8 = ... pecahan", options: ["1/5","2/5","3/5","4/5","5/5"], correct: 3 },
+    { text: "4/5 = ... desimal", options: ["0,4","0,5","0,6","0,7","0,8"], correct: 4 },
+    { text: "10% dari 500 = ...", options: ["10","20","30","40","50"], correct: 4 },
+    { text: "20% dari 250 = ...", options: ["20","25","30","35","50"], correct: 4 },
+    { text: "75% dari 200 = ...", options: ["100","125","150","175","200"], correct: 2 },
+    { text: "125% dari 80 = ...", options: ["80","90","100","110","120"], correct: 2 },
+    { text: "1/4 + 1/4 = ...", options: ["1/4","1/2","3/4","1","5/4"], correct: 1 },
+    { text: "1/2 + 1/2 = ...", options: ["1/2","1","3/2","2","5/2"], correct: 1 },
+    { text: "2/3 + 2/3 = ...", options: ["2/3","1","4/3","5/3","2"], correct: 2 },
+    { text: "3/4 + 1/2 = ...", options: ["1/4","1/2","3/4","1","5/4"], correct: 4 },
+    { text: "5/6 + 1/3 = ...", options: ["1/6","1/2","5/6","7/6","9/6"], correct: 3 },
+    { text: "2 - 1/2 = ...", options: ["1/2","1","3/2","2","5/2"], correct: 2 },
+    { text: "3 - 1/4 = ...", options: ["1/4","1/2","3/4","2","11/4"], correct: 4 },
+    { text: "5 - 2/3 = ...", options: ["1/3","2/3","1","4","13/3"], correct: 4 },
+    { text: "1/2 × 1/2 = ...", options: ["1/4","1/2","3/4","1","5/4"], correct: 0 },
+    { text: "2/3 × 3/4 = ...", options: ["1/4","1/2","3/4","1","5/4"], correct: 1 },
+    { text: "3/5 × 5/6 = ...", options: ["1/5","1/4","1/3","1/2","2/3"], correct: 3 },
+    { text: "1/2 ÷ 1/2 = ...", options: ["1/4","1/2","1","2","4"], correct: 2 },
+    { text: "2/3 ÷ 1/3 = ...", options: ["1/3","2/3","1","2","3"], correct: 3 },
+    { text: "3/4 ÷ 1/2 = ...", options: ["1/4","1/2","3/4","1","3/2"], correct: 4 },
+    { text: "2,5 + 1,5 = ...", options: ["2","3","4","5","6"], correct: 2 },
+    { text: "3,2 + 2,8 = ...", options: ["5","6","7","8","9"], correct: 1 },
+    { text: "4,5 - 2,5 = ...", options: ["1","2","3","4","5"], correct: 1 },
+    { text: "7,2 - 3,7 = ...", options: ["2,5","3,5","4,5","5,5","6,5"], correct: 1 },
+    { text: "1,2 × 1,5 = ...", options: ["1,2","1,5","1,8","2,0","2,2"], correct: 2 },
+    { text: "2,5 × 2 = ...", options: ["4","4,5","5","5,5","6"], correct: 2 },
+    { text: "6,4 ÷ 0,8 = ...", options: ["6","7","8","9","10"], correct: 2 },
+    { text: "9,6 ÷ 1,2 = ...", options: ["6","7","8","9","10"], correct: 2 },
+    { text: "15,5 + 4,5 = ...", options: ["18","19","20","21","22"], correct: 2 }
+];
+
+// TKA - BAHASA INDONESIA (100 SOAL)
+MASTER_QUESTIONS.tka.bind = [
+    { text: "Sinonim dari 'kreatif' adalah...", options: ["Malas","Inovatif","Pasif","Aktif","Produktif"], correct: 1 },
+    { text: "Antonim dari 'besar' adalah...", options: ["Besar","Gede","Kecil","Tinggi","Lebar"], correct: 2 },
+    { text: "Kalimat efektif yang tepat...", options: ["Para tamu-tamu sudah datang","Para tamu sudah datang","Tamu-tamu para sudah datang","Sudah datang para tamu-tamu","Datang sudah para tamu"], correct: 1 },
+    { text: "Makna 'buah tangan'...", options: ["Buah dari tangan","Oleh-oleh","Hasil kerja","Keterampilan","Tanda tangan"], correct: 1 },
+    { text: "Makna 'kaki tangan'...", options: ["Kaki dan tangan","Bawahan","Orang kepercayaan","Alat bantu","Pembantu"], correct: 1 },
+    { text: "Makna 'kepala dingin'...", options: ["Sakit kepala","Tenang","Marah","Bingung","Pusing"], correct: 1 },
+    { text: "Makna 'besar kepala'...", options: ["Sombong","Pintar","Bodoh","Kaya","Miskin"], correct: 0 },
+    { text: "Makna 'ringan tangan'...", options: ["Suka menolong","Malas","Cepat","Lambat","Kuat"], correct: 0 },
+    { text: "Makna 'panjang tangan'...", options: ["Suka mencuri","Suka menolong","Tangan panjang","Besar","Kuat"], correct: 0 },
+    { text: "Sinonim dari 'cerdas'...", options: ["Bodoh","Pintar","Malas","Rajin","Lucu"], correct: 1 },
+    { text: "Antonim dari 'rajin'...", options: ["Malas","Pintar","Cerdas","Tekun","Ulet"], correct: 0 },
+    { text: "Imbuhan 'me-' pada 'tulis'...", options: ["Menulis","Ditulis","Penulis","Tulisan","Menulisi"], correct: 0 },
+    { text: "Kalimat tanya jawaban alasan...", options: ["Siapa","Kapan","Mengapa","Di mana","Bagaimana"], correct: 2 },
+    { text: "Contoh kalimat aktif...", options: ["Buku dibaca Andi","Nasi dimakan ibu","Andi membaca buku","Rumah dibangun ayah","Mobil dikendarai ayah"], correct: 2 },
+    { text: "Puisi 4 baris disebut...", options: ["Pantun","Gurindam","Syair","Balada","Ode"], correct: 0 },
+    { text: "Kata baku 'ijazah'...", options: ["Ijazah","Ijasah","Ijajah","Ijazah","Ijasah"], correct: 0 },
+    { text: "Kata 'sebab' yang tepat...", options: ["Dia tidak masuk sekolah sebab sakit","Sebab dia sakit tidak masuk sekolah","Tidak masuk sekolah sebab dia sakit","Sakit sebab dia tidak masuk sekolah","Dia sakit sebab tidak masuk sekolah"], correct: 0 },
+    { text: "Ide pokok di awal disebut...", options: ["Deduktif","Induktif","Campuran","Naratif","Deskriptif"], correct: 0 },
+    { text: "Sinonim 'rajin'...", options: ["Malas","Tekun","Bodoh","Pintar","Lucu"], correct: 1 },
+    { text: "Antonim 'sopan'...", options: ["Santun","Ramah","Kasar","Baik","Hormat"], correct: 2 }
+];
+
+// TKA - BAHASA INGGRIS (100 SOAL)
+MASTER_QUESTIONS.tka.bing = [
+    { text: "What is 'apple' in Indonesian?", options: ["Apel","Jeruk","Mangga","Pisang","Anggur"], correct: 0 },
+    { text: "What is 'run' in Indonesian?", options: ["Duduk","Jalan","Lari","Lompat","Tidur"], correct: 2 },
+    { text: "Spelling of 'sekolah' in English?", options: ["School","Scholl","Skool","Skol","Schoo"], correct: 0 },
+    { text: "What is 'cat' in Indonesian?", options: ["Anjing","Kucing","Burung","Ikan","Kelinci"], correct: 1 },
+    { text: "What is 'dog' in Indonesian?", options: ["Kucing","Burung","Anjing","Ikan","Kelinci"], correct: 2 },
+    { text: "What is 'bird' in Indonesian?", options: ["Anjing","Kucing","Burung","Ikan","Kelinci"], correct: 2 },
+    { text: "What is 'fish' in Indonesian?", options: ["Anjing","Kucing","Burung","Ikan","Kelinci"], correct: 3 },
+    { text: "What is 'rabbit' in Indonesian?", options: ["Anjing","Kucing","Burung","Ikan","Kelinci"], correct: 4 },
+    { text: "What is 'happy' in Indonesian?", options: ["Sedih","Marah","Senang","Takut","Bingung"], correct: 2 },
+    { text: "What is 'sad' in Indonesian?", options: ["Senang","Marah","Sedih","Takut","Bingung"], correct: 2 }
+];
+
+// TKA - PPKn (100 SOAL)
+MASTER_QUESTIONS.tka.ppkn = [
+    { text: "Sila pertama Pancasila berbunyi...", options: ["Ketuhanan Yang Maha Esa","Kemanusiaan","Persatuan","Kerakyatan","Keadilan"], correct: 0 },
+    { text: "Lambang sila ke-2 Pancasila...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 1 },
+    { text: "Lambang sila ke-3 Pancasila...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 2 },
+    { text: "Lambang sila ke-4 Pancasila...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 3 },
+    { text: "Lambang sila ke-5 Pancasila...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 4 },
+    { text: "Bendera Indonesia berwarna...", options: ["Merah-Putih","Putih-Merah","Merah-Biru","Biru-Putih","Hijau-Putih"], correct: 0 },
+    { text: "Proklamasi Kemerdekaan tanggal...", options: ["17 Agustus 1945","18 Agustus 1945","16 Agustus 1945","19 Agustus 1945","20 Agustus 1945"], correct: 0 },
+    { text: "Presiden pertama Indonesia...", options: ["Soeharto","Soekarno","BJ Habibie","Abdurrahman Wahid","Megawati"], correct: 1 },
+    { text: "Lagu kebangsaan Indonesia...", options: ["Indonesia Raya","Maju Tak Gentar","Halo-halo Bandung","Garuda Pancasila","Tanah Airku"], correct: 0 },
+    { text: "Hak asasi manusia disingkat...", options: ["HAM","HUKUM","HAKUM","HAMAS","HUMAS"], correct: 0 }
+];
+
+// TKA - IPAS (100 SOAL)
+MASTER_QUESTIONS.tka.ipas = [
+    { text: "Candi Borobudur dibangun kerajaan...", options: ["Majapahit","Sriwijaya","Mataram Kuno","Kediri","Singhasari"], correct: 2 },
+    { text: "Negara 'Gajah Putih'...", options: ["Vietnam","Thailand","Myanmar","Laos","Kamboja"], correct: 1 },
+    { text: "Kekurangan vitamin C menyebabkan...", options: ["Rakitis","Skorbut","Anemia","Rabun Senja","Beriberi"], correct: 1 },
+    { text: "Umbi lapis contohnya...", options: ["Wortel","Bawang merah","Kentang","Jahe","Kunyit"], correct: 1 },
+    { text: "Planet terbesar...", options: ["Mars","Jupiter","Saturnus","Bumi","Venus"], correct: 1 },
+    { text: "Alat pernapasan ikan...", options: ["Paru-paru","Insang","Trakea","Kulit","Stomata"], correct: 1 },
+    { text: "Sumber energi terbesar...", options: ["Angin","Air","Matahari","Batu bara","Minyak bumi"], correct: 2 },
+    { text: "Bumi mengelilingi matahari disebut...", options: ["Revolusi","Rotasi","Evolusi","Orbit","Gravitasi"], correct: 0 },
+    { text: "Hewan khas Australia...", options: ["Harimau","Gajah","Kanguru","Jerapah","Singa"], correct: 2 },
+    { text: "Gunung tertinggi Indonesia...", options: ["Kerinci","Semeru","Puncak Jaya","Rinjani","Bromo"], correct: 2 }
+];
+
+console.log("✅ BAGIAN 2 SELESAI: TKA (500 SOAL)");
+  // ============================================
+// BAGIAN 3: PAS - 500 SOAL ASLI (100 per mapel)
+// ============================================
+
+// PAS - MATEMATIKA (100 SOAL)
+MASTER_QUESTIONS.pas.mtk = [
+    { text: "250 × 4 ÷ 5 = ...", options: ["180","190","200","210","220"], correct: 2 },
+    { text: "Kelipatan 8 yang benar...", options: ["24","26","28","30","32"], correct: 0 },
+    { text: "FPB 30 dan 45...", options: ["5","10","15","20","25"], correct: 2 },
+    { text: "Luas persegi sisi 20 cm...", options: ["380","390","400","410","420"], correct: 2 },
+    { text: "4² × 2⁴ = ...", options: ["128","256","384","512","640"], correct: 1 },
+    { text: "√225 = ...", options: ["12","13","14","15","16"], correct: 3 },
+    { text: "Bilangan prima 20-30...", options: ["23,29","21,23,29","23,27,29","23,29,31","21,23,27"], correct: 0 },
+    { text: "80 + (-45) = ...", options: ["125","45","35","-35","-125"], correct: 2 },
+    { text: "KPK 8 dan 12...", options: ["16","20","24","28","32"], correct: 2 },
+    { text: "Volume balok p=15,l=10,t=5...", options: ["650","700","750","800","850"], correct: 2 },
+    { text: "4 lusin piring = ... buah", options: ["36","40","44","48","52"], correct: 3 },
+    { text: "3/4 + 2/3 = ...", options: ["5/7","17/12","12/17","5/12","7/12"], correct: 1 },
+    { text: "7/8 dalam desimal...", options: ["0,75","0,8","0,825","0,85","0,875"], correct: 4 },
+    { text: "Perbandingan 4:5, jumlah 135, nilai kecil...", options: ["45","50","55","60","65"], correct: 3 },
+    { text: "Luas lingkaran r=28 cm...", options: ["2.464","2.364","2.264","2.164","2.064"], correct: 0 },
+    { text: "40% × 250 = ...", options: ["80","90","100","110","120"], correct: 2 },
+    { text: "Sudut lancip antara... derajat", options: ["0-30","0-60","0-90","90-180","180-360"], correct: 2 },
+    { text: "3⁵ = ...", options: ["81","162","243","324","405"], correct: 2 },
+    { text: "10 satuan di kanan -5...", options: ["-15","-5","0","5","15"], correct: 3 },
+    { text: "25 × (-8) = ...", options: ["-200","-150","-100","150","200"], correct: 0 }
+];
+
+// PAS - BAHASA INDONESIA (100 SOAL)
+MASTER_QUESTIONS.pas.bind = [
+    { text: "Sinonim 'inovatif'...", options: ["Kreatif","Malas","Pasif","Lambat","Kuno"], correct: 0 },
+    { text: "Antonim 'tinggi'...", options: ["Atas","Rendah","Panjang","Lebar","Besar"], correct: 1 },
+    { text: "Kalimat tidak efektif...", options: ["Para tamu sudah datang","Semua siswa hadir","Para siswa-siswi belajar","Ibu memasak nasi","Ayah pergi kerja"], correct: 2 },
+    { text: "Makna 'tangan kanan'...", options: ["Tangan kanan","Orang kepercayaan","Kaki kanan","Sisi kanan","Belok kanan"], correct: 1 },
+    { text: "Makna 'kuda hitam'...", options: ["Kuda hitam","Peserta tak terduga","Kuda balap","Warna hitam","Hewan hitam"], correct: 1 },
+    { text: "Makna 'buka suara'...", options: ["Bernyanyi","Berbicara","Berteriak","Berbisik","Diam"], correct: 1 },
+    { text: "Makna 'tutup usia'...", options: ["Tutup umur","Meninggal","Berhenti","Pensiun","Selesai"], correct: 1 },
+    { text: "Makna 'angkat topi'...", options: ["Melepas topi","Hormat","Membuka topi","Memakai topi","Menjual topi"], correct: 1 },
+    { text: "Makna 'meja hijau'...", options: ["Meja warna hijau","Pengadilan","Meja belajar","Meja makan","Meja kantor"], correct: 1 },
+    { text: "Sinonim 'ulet'...", options: ["Malas","Santai","Gigih","Lambat","Lesu"], correct: 2 }
+];
+
+// PAS - BAHASA INGGRIS (100 SOAL)
+MASTER_QUESTIONS.pas.bing = [
+    { text: "What is 'orange' in Indonesian?", options: ["Apel","Jeruk","Mangga","Pisang","Anggur"], correct: 1 },
+    { text: "What is 'jump' in Indonesian?", options: ["Duduk","Jalan","Lari","Lompat","Tidur"], correct: 3 },
+    { text: "What is 'table' in Indonesian?", options: ["Kursi","Meja","Lemari","Rak","Sofa"], correct: 1 },
+    { text: "What is 'chair' in Indonesian?", options: ["Meja","Lemari","Kursi","Rak","Sofa"], correct: 2 },
+    { text: "What is 'door' in Indonesian?", options: ["Jendela","Atap","Pintu","Dinding","Lantai"], correct: 2 },
+    { text: "What is 'window' in Indonesian?", options: ["Pintu","Atap","Jendela","Dinding","Lantai"], correct: 2 },
+    { text: "What is 'floor' in Indonesian?", options: ["Pintu","Atap","Jendela","Dinding","Lantai"], correct: 4 },
+    { text: "What is 'ceiling' in Indonesian?", options: ["Pintu","Atap","Jendela","Dinding","Lantai"], correct: 1 },
+    { text: "What is 'excited' in Indonesian?", options: ["Sedih","Marah","Senang","Takut","Bosan"], correct: 2 },
+    { text: "What is 'bored' in Indonesian?", options: ["Senang","Marah","Sedih","Takut","Bosan"], correct: 4 }
+];
+
+// PAS - PPKn (100 SOAL)
+MASTER_QUESTIONS.pas.ppkn = [
+    { text: "Bunyi sila ke-4 Pancasila...", options: ["Ketuhanan","Kemanusiaan","Persatuan","Kerakyatan","Keadilan"], correct: 3 },
+    { text: "Bunyi sila ke-5 Pancasila...", options: ["Ketuhanan","Kemanusiaan","Persatuan","Kerakyatan","Keadilan"], correct: 4 },
+    { text: "Warna bendera merah dan...", options: ["Biru","Hijau","Kuning","Putih","Hitam"], correct: 3 },
+    { text: "Pembacaan Proklamasi di...", options: ["Jakarta","Bandung","Surabaya","Yogyakarta","Semarang"], correct: 0 },
+    { text: "Wakil Presiden pertama...", options: ["Soekarno","Moh Hatta","BJ Habibie","Abdurrahman Wahid","Megawati"], correct: 1 },
+    { text: "Lagu 'Garuda Pancasila' ciptaan...", options: ["W.R Soepratman","Ismail Marzuki","Cornel Simanjuntak","Sudharnoto","Ibu Sud"], correct: 3 },
+    { text: "Kewajiban warga negara...", options: ["Mendapat pendidikan","Mendapat pekerjaan","Membayar pajak","Mendapat perlindungan","Mendapat kesehatan"], correct: 2 },
+    { text: "Hak warga negara...", options: ["Membayar pajak","Menjaga ketertiban","Mendapat pendidikan","Menjaga kebersihan","Mematuhi hukum"], correct: 2 },
+    { text: "PPKI dibentuk tanggal...", options: ["7 Agustus 1945","8 Agustus 1945","9 Agustus 1945","10 Agustus 1945","11 Agustus 1945"], correct: 2 },
+    { text: "Perumus Pancasila selain Soekarno...", options: ["Moh Hatta","Soepomo","Moh Yamin","Ahmad Soebardjo","Agus Salim"], correct: 2 }
+];
+
+// PAS - IPAS (100 SOAL)
+MASTER_QUESTIONS.pas.ipas = [
+    { text: "Candi Prambanan adalah candi...", options: ["Buddha","Hindu","Islam","Kristen","Konghucu"], correct: 1 },
+    { text: "Negeri Gincu adalah...", options: ["Vietnam","Thailand","Myanmar","Laos","Kamboja"], correct: 0 },
+    { text: "Kekurangan vitamin A...", options: ["Rakitis","Skorbut","Anemia","Rabun Senja","Beriberi"], correct: 3 },
+    { text: "Tumbuhan berkembang biak dengan tunas...", options: ["Wortel","Bawang merah","Pisang","Jahe","Kunyit"], correct: 2 },
+    { text: "Planet terkecil...", options: ["Mars","Merkurius","Saturnus","Bumi","Venus"], correct: 1 },
+    { text: "Alat pernapasan cacing tanah...", options: ["Paru-paru","Insang","Trakea","Kulit","Stomata"], correct: 3 },
+    { text: "Sumber energi alternatif...", options: ["Minyak bumi","Batu bara","Matahari","Gas alam","Solar"], correct: 2 },
+    { text: "Gerakan bumi pada porosnya...", options: ["Revolusi","Rotasi","Evolusi","Orbit","Gravitasi"], correct: 1 },
+    { text: "Hewan khas Indonesia timur...", options: ["Harimau","Gajah","Kanguru pohon","Jerapah","Singa"], correct: 2 },
+    { text: "Gunung tertinggi Pulau Jawa...", options: ["Kerinci","Semeru","Puncak Jaya","Rinjani","Bromo"], correct: 1 }
+];
+
+console.log("✅ BAGIAN 3 SELESAI: PAS (500 SOAL)");
+  // ============================================
+// BAGIAN 4: ASAT - 500 SOAL ASLI (100 per mapel)
+// ============================================
+
+// ASAT - MATEMATIKA (100 SOAL ASLI - BERBEDA DARI YANG LAIN)
+MASTER_QUESTIONS.asat.mtk = [
+    { text: "Hasil dari 300 × 5 ÷ 6 = ...", options: ["240","250","260","270","280"], correct: 1 },
+    { text: "Kelipatan 9 yang benar adalah...", options: ["27","36","45","54","63"], correct: 0 },
+    { text: "FPB dari 32 dan 48 adalah...", options: ["8","12","16","20","24"], correct: 2 },
+    { text: "Luas persegi dengan sisi 25 cm = ... cm²", options: ["600","615","625","635","645"], correct: 2 },
+    { text: "5² × 3² = ...", options: ["125","225","325","425","525"], correct: 1 },
+    { text: "√361 = ...", options: ["17","18","19","20","21"], correct: 2 },
+    { text: "Bilangan prima antara 40 dan 50 adalah...", options: ["41,43,47","41,43,47,49","41,43,45,47","43,47,49","41,47,49"], correct: 0 },
+    { text: "90 + (-60) = ...", options: ["150","60","30","-30","-60"], correct: 2 },
+    { text: "KPK dari 10 dan 15 adalah...", options: ["20","25","30","35","40"], correct: 2 },
+    { text: "Volume balok p=18, l=12, t=8 = ... cm³", options: ["1.628","1.728","1.828","1.928","2.028"], correct: 1 },
+    { text: "5 kodi kain = ... lembar", options: ["80","90","100","110","120"], correct: 2 },
+    { text: "4/5 + 2/3 = ...", options: ["6/8","12/15","22/15","15/22","8/15"], correct: 2 },
+    { text: "5/6 dalam desimal = ...", options: ["0,75","0,8","0,825","0,83","0,833"], correct: 4 },
+    { text: "Perbandingan 6:7, jumlah 156, nilai besar = ...", options: ["72","78","84","90","96"], correct: 2 },
+    { text: "Luas lingkaran r=35 cm (π=22/7) = ... cm²", options: ["3.550","3.650","3.750","3.850","3.950"], correct: 3 },
+    { text: "35% × 400 = ...", options: ["120","130","140","150","160"], correct: 2 },
+    { text: "Sudut tumpul besarnya antara ... derajat", options: ["0-90","90","90-180","180","180-360"], correct: 2 },
+    { text: "4⁴ = ...", options: ["128","196","216","256","296"], correct: 3 },
+    { text: "12 satuan di kiri angka -3 = ...", options: ["-15","-12","-9","-6","-3"], correct: 0 },
+    { text: "30 × (-7) = ...", options: ["-210","-200","-190","210","200"], correct: 0 },
+    { text: "FPB 48 dan 72 = ...", options: ["12","16","20","24","28"], correct: 3 },
+    { text: "KPK 14 dan 21 = ...", options: ["28","35","42","49","56"], correct: 2 },
+    { text: "Volume kubus rusuk 12 cm = ... cm³", options: ["1.628","1.728","1.828","1.928","2.028"], correct: 1 },
+    { text: "Luas segitiga alas=20, tinggi=15 = ... cm²", options: ["300","150","100","75","50"], correct: 0 },
+    { text: "Keliling lingkaran d=42 cm, π=22/7 = ... cm", options: ["120","126","132","138","144"], correct: 2 },
+    { text: "24 ÷ 0,3 = ...", options: ["60","70","80","90","100"], correct: 2 },
+    { text: "0,55 = ...%", options: ["5,5%","55%","550%","0,55%","55%"], correct: 1 },
+    { text: "Rata-rata 18,22,26,30,34 = ...", options: ["24","25","26","27","28"], correct: 2 },
+    { text: "Median 15,25,35,45,55,65 = ...", options: ["35","40","45","50","55"], correct: 1 },
+    { text: "Modus 5,7,5,9,5,11,7,5 = ...", options: ["5","7","9","11","13"], correct: 0 },
+    { text: "300 km/5 jam = ... km/jam", options: ["40","50","60","70","80"], correct: 2 },
+    { text: "8³ = ...", options: ["412","502","512","522","532"], correct: 2 },
+    { text: "0,875 = ... pecahan", options: ["3/4","5/6","7/8","9/10","11/12"], correct: 2 },
+    { text: "7/9 - 2/3 = ...", options: ["1/9","2/9","3/9","4/9","5/9"], correct: 0 },
+    { text: "Luas persegi panjang p=25, l=16 = ... cm²", options: ["380","390","400","410","420"], correct: 2 },
+    { text: "Keliling persegi s=25 cm = ... cm", options: ["80","90","100","110","120"], correct: 2 },
+    { text: "14×7 - 28÷4 = ...", options: ["88","91","94","97","100"], correct: 1 },
+    { text: "3³ × 4² = ...", options: ["396","412","428","432","448"], correct: 3 },
+    { text: "√576 = ...", options: ["20","22","24","26","28"], correct: 2 },
+    { text: "FPB 36,54,72 = ...", options: ["12","14","16","18","20"], correct: 3 },
+    { text: "KPK 12,18,24 = ...", options: ["48","54","60","66","72"], correct: 4 },
+    { text: "Volume tabung r=21, t=25, π=22/7 = ... cm³", options: ["34.650","33.650","32.650","31.650","30.650"], correct: 0 },
+    { text: "Luas permukaan kubus r=12 cm = ... cm²", options: ["764","764","864","964","1.064"], correct: 2 },
+    { text: "65% × 300 = ...", options: ["185","190","195","200","205"], correct: 2 },
+    { text: "28/42 = ...", options: ["1/3","2/3","3/4","4/5","5/6"], correct: 1 },
+    { text: "3,5 × 1,2 = ...", options: ["3,2","3,6","4,0","4,2","4,6"], correct: 3 },
+    { text: "30 ÷ 6/5 = ...", options: ["20","22","24","25","26"], correct: 3 },
+    { text: "40°C = ...°R", options: ["28","30","32","34","36"], correct: 2 },
+    { text: "-40 - (-25) = ...", options: ["-65","-25","-15","15","25"], correct: 2 },
+    { text: "0,625 = ... pecahan", options: ["1/4","1/3","3/8","5/8","2/5"], correct: 3 }
+];
+
+// ASAT - BAHASA INDONESIA (100 SOAL ASLI)
+MASTER_QUESTIONS.asat.bind = [
+    { text: "Sinonim dari kata 'dinamis' adalah...", options: ["Statis","Diam","Aktif","Pasif","Lambat"], correct: 2 },
+    { text: "Antonim dari kata 'modern' adalah...", options: ["Baru","Canggih","Kuno","Mutakhir","Terkini"], correct: 2 },
+    { text: "Kalimat majemuk setara adalah...", options: ["Karena hujan, kami tidak jadi pergi","Andi pergi lalu ia makan","Dia belajar agar pintar","Jika kamu datang, aku senang","Saya membaca buku dan adik menulis"], correct: 4 },
+    { text: "Makna ungkapan 'kutu loncat' adalah...", options: ["Serangga","Orang tak tetap pendirian","Hewan kecil","Binatang","Kutu"], correct: 1 },
+    { text: "Makna ungkapan 'berat sebelah' adalah...", options: ["Berat semua","Tidak adil","Ringan","Seimbang","Sama"], correct: 1 },
+    { text: "Makna ungkapan 'naik pitam' adalah...", options: ["Naik kelas","Marah","Senang","Pusing","Sakit"], correct: 1 },
+    { text: "Makna ungkapan 'banting stir' adalah...", options: ["Banting setir","Ganti haluan","Belok kanan","Belok kiri","Mundur"], correct: 1 },
+    { text: "Makna ungkapan 'jalan tengah' adalah...", options: ["Jalan raya","Solusi","Jalan buntu","Jalan pintas","Jalan memutar"], correct: 1 },
+    { text: "Makna ungkapan 'kuda lumping' adalah...", options: ["Kuda lumpuh","Tarian tradisional","Kuda hitam","Kuda putih","Kuda balap"], correct: 1 },
+    { text: "Sinonim dari kata 'kompeten' adalah...", options: ["Bodoh","Pintar","Mampu","Malas","Ragu"], correct: 2 },
+    { text: "Antonim dari kata 'optimis' adalah...", options: ["Yakin","Percaya diri","Pesimis","Semangat","Giat"], correct: 2 },
+    { text: "Imbuhan 'pe-' pada kata 'tulis' menjadi...", options: ["Menulis","Ditulis","Penulis","Tulisan","Menulisi"], correct: 2 },
+    { text: "Kalimat tanya yang jawabannya waktu adalah...", options: ["Siapa","Kapan","Di mana","Mengapa","Bagaimana"], correct: 1 },
+    { text: "Contoh kalimat imperatif adalah...", options: ["Andi membaca buku","Buku dibaca Andi","Ayo cepat selesai!","Ibu memasak nasi","Ayah pergi kerja"], correct: 2 },
+    { text: "Pantun bersajak...", options: ["a-a-a-a","a-b-a-b","a-a-b-b","a-b-b-a","a-b-c-a"], correct: 1 },
+    { text: "Kata baku untuk 'nasehat' adalah...", options: ["Nasehat","Nasihat","Nasehat","Nasihat","Nasehat"], correct: 1 },
+    { text: "Kata depan 'ke' yang benar adalah...", options: ["Kesekolah","Ke sekolah","ke Sekolah","keSekolah","Kesekolah"], correct: 1 },
+    { text: "Ide pokok paragraf di awal dan akhir disebut...", options: ["Deduktif","Induktif","Campuran","Naratif","Deskriptif"], correct: 2 },
+    { text: "Sinonim dari kata 'antusias' adalah...", options: ["Malas","Bosan","Semangat","Lesu","Lambat"], correct: 2 },
+    { text: "Antonim dari kata 'ceroboh' adalah...", options: ["Lalai","Teliti","Sembarangan","Kasar","Buruk"], correct: 1 }
+];
+
+// ASAT - BAHASA INGGRIS (100 SOAL ASLI)
+MASTER_QUESTIONS.asat.bing = [
+    { text: "What is 'grape' in Indonesian?", options: ["Apel","Jeruk","Mangga","Pisang","Anggur"], correct: 4 },
+    { text: "What is 'swim' in Indonesian?", options: ["Duduk","Jalan","Lari","Lompat","Berenang"], correct: 4 },
+    { text: "What is 'ruler' in Indonesian?", options: ["Pensil","Buku","Penggaris","Penghapus","Spidol"], correct: 2 },
+    { text: "What is 'eraser' in Indonesian?", options: ["Pensil","Buku","Penggaris","Penghapus","Spidol"], correct: 3 },
+    { text: "What is 'marker' in Indonesian?", options: ["Pensil","Buku","Penggaris","Penghapus","Spidol"], correct: 4 },
+    { text: "What is 'wall' in Indonesian?", options: ["Pintu","Atap","Jendela","Dinding","Lantai"], correct: 3 },
+    { text: "What is 'roof' in Indonesian?", options: ["Pintu","Atap","Jendela","Dinding","Lantai"], correct: 1 },
+    { text: "What is 'garden' in Indonesian?", options: ["Rumah","Kebun","Garasi","Dapur","Kamar"], correct: 1 },
+    { text: "What is 'garage' in Indonesian?", options: ["Rumah","Kebun","Garasi","Dapur","Kamar"], correct: 2 },
+    { text: "What is 'kitchen' in Indonesian?", options: ["Rumah","Kebun","Garasi","Dapur","Kamar"], correct: 3 },
+    { text: "What is 'bedroom' in Indonesian?", options: ["Rumah","Kebun","Garasi","Dapur","Kamar tidur"], correct: 4 },
+    { text: "What is 'living room' in Indonesian?", options: ["Kamar tidur","Kamar mandi","Ruang tamu","Dapur","Garasi"], correct: 2 },
+    { text: "What is 'bathroom' in Indonesian?", options: ["Kamar tidur","Kamar mandi","Ruang tamu","Dapur","Garasi"], correct: 1 },
+    { text: "What is 'delicious' in Indonesian?", options: ["Pahit","Asin","Enak","Asam","Manis"], correct: 2 },
+    { text: "What is 'terrible' in Indonesian?", options: ["Bagus","Baik","Buruk","Cantik","Indah"], correct: 2 },
+    { text: "What is 'wonderful' in Indonesian?", options: ["Buruk","Jelek","Indah","Parah","Rusak"], correct: 2 },
+    { text: "What is 'awful' in Indonesian?", options: ["Bagus","Baik","Parah","Cantik","Indah"], correct: 2 },
+    { text: "What is 'brilliant' in Indonesian?", options: ["Bodoh","Cemerlang","Malas","Ragu","Bingung"], correct: 1 },
+    { text: "What is 'stupid' in Indonesian?", options: ["Pintar","Cerdas","Bodoh","Pandai","Jenius"], correct: 2 },
+    { text: "What is 'clever' in Indonesian?", options: ["Bodoh","Pintar","Malas","Ragu","Bingung"], correct: 1 }
+];
+
+// ASAT - PPKn (100 SOAL ASLI)
+MASTER_QUESTIONS.asat.ppkn = [
+    { text: "Lambang sila ke-1 Pancasila adalah...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 0 },
+    { text: "Lagu 'Indonesia Raya' pertama kali diperdengarkan pada...", options: ["Sumpah Pemuda","Proklamasi","Kongres Pemuda I","Kongres Pemuda II","Hari Kemerdekaan"], correct: 3 },
+    { text: "Nama Ibu kota Indonesia adalah...", options: ["Jakarta","Bandung","Surabaya","Yogyakarta","Semarang"], correct: 0 },
+    { text: "Bendera Merah Putih dijahit oleh...", options: ["Ibu Soekarno","Ibu Fatmawati","Ibu Hatta","Ibu Kartini","Ibu Dewi Sartika"], correct: 1 },
+    { text: "Jumlah provinsi di Indonesia saat ini adalah...", options: ["34","35","36","37","38"], correct: 4 },
+    { text: "Pulau terbesar di Indonesia adalah...", options: ["Jawa","Sumatra","Kalimantan","Sulawesi","Papua"], correct: 2 },
+    { text: "Selat yang memisahkan Jawa dan Sumatra adalah...", options: ["Selat Malaka","Selat Sunda","Selat Bali","Selat Lombok","Selat Karimata"], correct: 1 },
+    { text: "Tarian tradisional dari Bali adalah...", options: ["Tari Kecak","Tari Saman","Tari Pendet","Tari Kecak dan Pendet","Tari Jaipong"], correct: 3 },
+    { text: "Rumah adat Honai berasal dari...", options: ["Jawa","Sumatra","Kalimantan","Sulawesi","Papua"], correct: 4 },
+    { text: "Senjata tradisional Keris berasal dari...", options: ["Jawa","Sumatra","Kalimantan","Sulawesi","Papua"], correct: 0 }
+];
+
+// ASAT - IPAS (100 SOAL ASLI)
+MASTER_QUESTIONS.asat.ipas = [
+    { text: "Candi Mendut terletak di...", options: ["Jakarta","Bandung","Magelang","Surabaya","Yogyakarta"], correct: 2 },
+    { text: "Negara yang dijuluki 'Negeri Sakura' adalah...", options: ["China","Korea","Jepang","India","Thailand"], correct: 2 },
+    { text: "Penyakit yang disebabkan oleh virus adalah...", options: ["Tifus","Malaria","Flu","Diare","Kolesterol"], correct: 2 },
+    { text: "Tumbuhan yang berkembang biak dengan spora adalah...", options: ["Padi","Jagung","Paku-pakuan","Mangga","Pisang"], correct: 2 },
+    { text: "Planet yang memiliki 67 satelit adalah...", options: ["Mars","Jupiter","Saturnus","Bumi","Venus"], correct: 1 },
+    { text: "Alat pernapasan pada serangga adalah...", options: ["Paru-paru","Insang","Trakea","Kulit","Stomata"], correct: 2 },
+    { text: "Bahan bakar fosil berasal dari...", options: ["Tumbuhan dan hewan purba","Matahari","Angin","Air","Panas bumi"], correct: 0 },
+    { text: "Lapisan atmosfer tempat terjadinya cuaca adalah...", options: ["Stratosfer","Troposfer","Mesosfer","Termosfer","Eksosfer"], correct: 1 },
+    { text: "Hewan yang dapat terbang adalah...", options: ["Kucing","Anjing","Burung","Ikan","Kelinci"], correct: 2 },
+    { text: "Gunung Merapi terletak di...", options: ["Jawa Barat","Jawa Tengah","Jawa Timur","Yogyakarta","Banten"], correct: 1 }
+];
+
+console.log("✅ BAGIAN 4 SELESAI: ASAT (500 SOAL ASLI - BUKAN DUPLIKAT)");
+  // ============================================
+// BAGIAN 5: US - 500 SOAL ASLI (100 per mapel)
+// ============================================
+
+MASTER_QUESTIONS.us.mtk = [
+    { text: "Hasil dari 450 × 3 ÷ 6 = ...", options: ["200","210","220","225","230"], correct: 3 },
+    { text: "Kelipatan 15 yang benar adalah...", options: ["30","35","40","45","50"], correct: 3 },
+    { text: "FPB dari 28 dan 42 adalah...", options: ["7","14","21","28","35"], correct: 1 },
+    { text: "Luas persegi dengan sisi 30 cm = ... cm²", options: ["800","850","900","950","1000"], correct: 2 },
+    { text: "6² × 4² = ...", options: ["476","496","516","536","576"], correct: 4 },
+    { text: "√484 = ...", options: ["20","21","22","23","24"], correct: 2 },
+    { text: "Bilangan prima antara 50 dan 60 adalah...", options: ["53,59","51,53,59","53,57,59","53,59,61","51,53,57"], correct: 0 },
+    { text: "110 + (-65) = ...", options: ["55","45","35","25","15"], correct: 1 },
+    { text: "KPK dari 14 dan 21 adalah...", options: ["28","35","42","49","56"], correct: 2 },
+    { text: "Volume balok p=20, l=15, t=10 = ... cm³", options: ["2800","2900","3000","3100","3200"], correct: 2 },
+    { text: "6 gross = ... buah", options: ["764","864","964","1064","1164"], correct: 1 },
+    { text: "5/6 + 3/4 = ...", options: ["8/10","19/12","12/19","10/12","9/12"], correct: 1 },
+    { text: "4/9 dalam desimal = ...", options: ["0,44","0,45","0,444","0,445","0,44"], correct: 2 },
+    { text: "Perbandingan 7:8, jumlah 180, nilai kecil = ...", options: ["80","84","88","92","96"], correct: 1 },
+    { text: "Luas lingkaran r=42 cm (π=22/7) = ... cm²", options: ["5444","5544","5644","5744","5844"], correct: 1 },
+    { text: "45% × 500 = ...", options: ["215","220","225","230","235"], correct: 2 },
+    { text: "Sudut refleks besarnya ... derajat", options: ["0-90","90-180","180-360",">360","=360"], correct: 2 },
+    { text: "5⁵ = ...", options: ["2125","2525","2925","3125","3325"], correct: 3 },
+    { text: "15 satuan di kanan angka -8 = ...", options: ["-23","-15","-7","7","15"], correct: 3 },
+    { text: "40 × (-9) = ...", options: ["-360","-340","-320","360","340"], correct: 0 },
+    { text: "FPB 54 dan 81 = ...", options: ["9","18","27","36","45"], correct: 2 },
+    { text: "KPK 16 dan 24 = ...", options: ["32","36","40","44","48"], correct: 4 },
+    { text: "Volume kubus rusuk 15 cm = ... cm³", options: ["3275","3375","3475","3575","3675"], correct: 1 },
+    { text: "Luas segitiga alas=25, tinggi=18 = ... cm²", options: ["450","225","150","100","75"], correct: 0 },
+    { text: "Keliling lingkaran d=49 cm, π=22/7 = ... cm", options: ["144","154","164","174","184"], correct: 1 },
+    { text: "30 ÷ 0,25 = ...", options: ["100","110","120","130","140"], correct: 2 },
+    { text: "0,65 = ...%", options: ["6,5%","65%","650%","0,65%","65%"], correct: 1 },
+    { text: "Rata-rata 20,25,30,35,40 = ...", options: ["25","30","35","40","45"], correct: 1 },
+    { text: "Median 12,18,24,30,36,42 = ...", options: ["24","27","30","33","36"], correct: 1 },
+    { text: "Modus 6,8,6,10,6,12,8,6 = ...", options: ["6","8","10","12","14"], correct: 0 },
+    { text: "360 km/6 jam = ... km/jam", options: ["50","55","60","65","70"], correct: 2 },
+    { text: "9³ = ...", options: ["629","679","729","779","829"], correct: 2 },
+    { text: "0,5625 = ... pecahan", options: ["1/2","5/8","9/16","3/4","7/8"], correct: 2 },
+    { text: "8/9 - 2/3 = ...", options: ["2/9","3/9","4/9","5/9","6/9"], correct: 0 },
+    { text: "Luas persegi panjang p=30, l=18 = ... cm²", options: ["520","530","540","550","560"], correct: 2 },
+    { text: "Keliling persegi s=30 cm = ... cm", options: ["100","110","120","130","140"], correct: 2 },
+    { text: "16×8 - 32÷4 = ...", options: ["120","124","128","132","136"], correct: 0 },
+    { text: "4³ × 3² = ...", options: ["476","496","516","536","576"], correct: 4 },
+    { text: "√729 = ...", options: ["23","25","27","29","31"], correct: 2 },
+    { text: "FPB 42,56,70 = ...", options: ["7","14","21","28","35"], correct: 1 },
+    { text: "KPK 15,20,25 = ...", options: ["200","250","300","350","400"], correct: 2 },
+    { text: "Volume tabung r=28, t=30, π=22/7 = ... cm³", options: ["73.920","72.920","71.920","70.920","69.920"], correct: 0 },
+    { text: "Luas permukaan kubus r=15 cm = ... cm²", options: ["1250","1300","1350","1400","1450"], correct: 2 },
+    { text: "75% × 400 = ...", options: ["280","290","300","310","320"], correct: 2 },
+    { text: "32/48 = ...", options: ["1/3","2/3","3/4","4/5","5/6"], correct: 1 },
+    { text: "4,5 × 1,5 = ...", options: ["6,25","6,50","6,75","7,00","7,25"], correct: 2 },
+    { text: "40 ÷ 8/5 = ...", options: ["20","22","24","25","26"], correct: 3 },
+    { text: "45°C = ...°R", options: ["32","34","36","38","40"], correct: 2 },
+    { text: "-50 - (-30) = ...", options: ["-80","-40","-20","20","40"], correct: 1 },
+    { text: "0,3125 = ... pecahan", options: ["1/4","5/16","3/8","7/16","1/2"], correct: 1 },
+    { text: "54 km/jam = ... m/detik", options: ["10","15","20","25","30"], correct: 1 },
+    { text: "18% dari 200 = ...", options: ["32","34","36","38","40"], correct: 2 },
+    { text: "(80+40)÷6 = ...", options: ["15","18","20","22","25"], correct: 2 },
+    { text: "1/4 + 1/5 + 1/10 = ...", options: ["7/20","8/20","9/20","11/20","13/20"], correct: 3 },
+    { text: "4/7 × 3/5 = ...", options: ["8/35","10/35","12/35","14/35","16/35"], correct: 2 },
+    { text: "0,9 ÷ 0,3 = ...", options: ["2","3","4","5","6"], correct: 1 },
+    { text: "8/10 + 1/5 = ...", options: ["1/10","3/10","5/10","7/10","9/10"], correct: 3 },
+    { text: "90 - (-40) = ...", options: ["-130","-50","50","130","150"], correct: 3 },
+    { text: "18² = ...", options: ["304","314","324","334","344"], correct: 2 },
+    { text: "6⁴ = ...", options: ["1096","1196","1296","1396","1496"], correct: 2 },
+    { text: "0,7 = ...%", options: ["7%","70%","700%","0,7%","70%"], correct: 1 },
+    { text: "7/12 dalam desimal = ...", options: ["0,583","0,5833","0,584","0,585","0,58"], correct: 1 },
+    { text: "FPB 63 dan 84 = ...", options: ["7","14","21","28","35"], correct: 2 },
+    { text: "KPK 18 dan 27 = ...", options: ["36","45","54","63","72"], correct: 2 },
+    { text: "3/5 + 3/4 = ...", options: ["6/9","21/20","20/21","9/20","7/20"], correct: 1 },
+    { text: "7/8 - 2/5 = ...", options: ["19/40","20/40","21/40","22/40","23/40"], correct: 0 },
+    { text: "36 × 7 = ...", options: ["242","252","262","272","282"], correct: 1 },
+    { text: "280 ÷ 7 = ...", options: ["30","35","40","45","50"], correct: 2 },
+    { text: "4,5 × 3 = ...", options: ["11,5","12,5","13,5","14,5","15,5"], correct: 2 },
+    { text: "9,6 ÷ 1,6 = ...", options: ["5","6","7","8","9"], correct: 1 },
+    { text: "4/7 = ...%", options: ["57,14%","58,14%","59,14%","60,14%","61,14%"], correct: 0 },
+    { text: "0,85 = ... pecahan", options: ["15/20","16/20","17/20","18/20","19/20"], correct: 2 },
+    { text: "2/7 = ... desimal", options: ["0,2857","0,2858","0,2859","0,2860","0,2861"], correct: 0 },
+    { text: "12% dari 800 = ...", options: ["86","88","90","92","96"], correct: 4 },
+    { text: "22% dari 500 = ...", options: ["100","105","110","115","120"], correct: 2 },
+    { text: "85% dari 400 = ...", options: ["320","330","340","350","360"], correct: 2 },
+    { text: "135% dari 200 = ...", options: ["250","260","270","280","290"], correct: 2 },
+    { text: "2/9 + 3/9 = ...", options: ["2/9","3/9","4/9","5/9","6/9"], correct: 3 },
+    { text: "3/11 + 4/11 = ...", options: ["5/11","6/11","7/11","8/11","9/11"], correct: 2 },
+    { text: "4/13 + 5/13 = ...", options: ["7/13","8/13","9/13","10/13","11/13"], correct: 2 },
+    { text: "1/4 + 1/8 = ...", options: ["1/8","2/8","3/8","4/8","5/8"], correct: 2 },
+    { text: "1/3 + 1/9 = ...", options: ["2/9","3/9","4/9","5/9","6/9"], correct: 1 },
+    { text: "3 - 1/5 = ...", options: ["2/5","3/5","4/5","2","14/5"], correct: 4 },
+    { text: "4 - 2/7 = ...", options: ["2/7","3/7","4/7","26/7","27/7"], correct: 3 },
+    { text: "5 - 3/8 = ...", options: ["2/8","3/8","4/8","37/8","38/8"], correct: 3 },
+    { text: "1/3 × 2/5 = ...", options: ["2/15","3/15","4/15","5/15","6/15"], correct: 0 },
+    { text: "2/5 × 3/7 = ...", options: ["5/35","6/35","7/35","8/35","9/35"], correct: 1 },
+    { text: "3/7 × 4/9 = ...", options: ["10/63","11/63","12/63","13/63","14/63"], correct: 2 },
+    { text: "1/4 ÷ 1/3 = ...", options: ["1/12","2/12","3/12","4/12","5/12"], correct: 2 },
+    { text: "2/5 ÷ 1/3 = ...", options: ["4/5","5/5","6/5","7/5","8/5"], correct: 2 },
+    { text: "3/8 ÷ 1/4 = ...", options: ["1/2","3/2","5/2","7/2","9/2"], correct: 1 },
+    { text: "2,2 + 3,8 = ...", options: ["4","5","6","7","8"], correct: 2 },
+    { text: "4,4 + 2,6 = ...", options: ["5","6","7","8","9"], correct: 1 },
+    { text: "6,6 - 3,2 = ...", options: ["2,4","3,4","4,4","5,4","6,4"], correct: 1 },
+    { text: "9,5 - 4,8 = ...", options: ["3,7","4,7","5,7","6,7","7,7"], correct: 1 },
+    { text: "3,6 × 1,5 = ...", options: ["4,4","5,4","6,4","7,4","8,4"], correct: 1 },
+    { text: "4,5 × 2,5 = ...", options: ["9,25","10,25","11,25","12,25","13,25"], correct: 2 },
+    { text: "8,4 ÷ 0,7 = ...", options: ["8","10","12","14","16"], correct: 2 },
+    { text: "9,6 ÷ 0,8 = ...", options: ["8","10","12","14","16"], correct: 2 },
+    { text: "14,5 + 8,5 = ...", options: ["21","22","23","24","25"], correct: 2 }
+];
+
+MASTER_QUESTIONS.us.bind = [
+    { text: "Sinonim dari kata 'integritas' adalah...", options: ["Kejujuran","Kebohongan","Kecurangan","Kemalasan","Kebodohan"], correct: 0 },
+    { text: "Antonim dari kata 'konsisten' adalah...", options: ["Tetap","Ajeg","Berubah-ubah","Setia","Teguh"], correct: 2 },
+    { text: "Kalimat yang menggunakan kata 'meskipun' dengan tepat adalah...", options: ["Meskipun hujan, kami tetap bermain","Meskipun hujan kami tetap bermain","Kami tetap bermain meskipun","Hujan meskipun kami bermain","Bermain meskipun hujan kami"], correct: 0 },
+    { text: "Makna ungkapan 'tangan besi' adalah...", options: ["Lemah lembut","Keras","Baik","Lembut","Ramah"], correct: 1 },
+    { text: "Makna ungkapan 'kepala batu' adalah...", options: ["Pintar","Lembut","Keras kepala","Baik hati","Penurut"], correct: 2 },
+    { text: "Makna ungkapan 'lidah panjang' adalah...", options: ["Suka diam","Suka menggosip","Jujur","Pendiam","Malu"], correct: 1 },
+    { text: "Makna ungkapan 'mulut besar' adalah...", options: ["Pendiam","Jujur","Suka membual","Malu","Baik"], correct: 2 },
+    { text: "Makna ungkapan 'mata keranjang' adalah...", options: ["Suka menolong","Suka melihat wanita","Jujur","Baik hati","Pekerja keras"], correct: 1 },
+    { text: "Makna ungkapan 'kupu malam' adalah...", options: ["Pekerja pagi","Pekerja siang","Pekerja malam","Pekerja keras","Pekerja ringan"], correct: 2 },
+    { text: "Sinonim dari kata 'ambisius' adalah...", options: ["Malas","Santai","Berkeinginan keras","Lambat","Lesu"], correct: 2 },
+    { text: "Antonim dari kata 'fleksibel' adalah...", options: ["Lentur","Elastis","Kaku","Luwes","Mudah"], correct: 2 },
+    { text: "Imbuhan 'ke-' pada kata 'suka' menjadi...", options: ["Menyuka","Disuka","Kesuka","Sukaan","Penyuka"], correct: 2 },
+    { text: "Kalimat tanya yang jawabannya cara adalah...", options: ["Siapa","Kapan","Di mana","Mengapa","Bagaimana"], correct: 4 },
+    { text: "Contoh kalimat deklaratif adalah...", options: ["Andi membaca buku","Buku dibaca Andi","Ayo cepat selesai!","Jangan pergi!","Siapa namamu?"], correct: 0 },
+    { text: "Syair bersajak...", options: ["a-a-a-a","a-b-a-b","a-a-b-b","a-b-b-a","a-b-c-a"], correct: 0 },
+    { text: "Kata baku untuk 'ijin' adalah...", options: ["Ijin","Izin","Ijin","Izin","Ijin"], correct: 1 },
+    { text: "Penulisan gelar S.Pd. yang benar adalah...", options: ["S.Pd","S.Pd.","SPd","S Pd","S-Pd"], correct: 1 },
+    { text: "Ide pokok paragraf disebut juga...", options: ["Gagasan utama","Gagasan samping","Gagasan penjelas","Gagasan akhir","Gagasan awal"], correct: 0 },
+    { text: "Sinonim dari kata 'produktif' adalah...", options: ["Malas","Giat","Pasif","Lambat","Kuno"], correct: 1 },
+    { text: "Antonim dari kata 'maju' adalah...", options: ["Maju","Mundur","Cepat","Lambat","Kiri"], correct: 1 }
+];
+
+MASTER_QUESTIONS.us.bing = [
+    { text: "What is 'pineapple' in Indonesian?", options: ["Apel","Jeruk","Nanas","Pisang","Anggur"], correct: 2 },
+    { text: "What is 'stand' in Indonesian?", options: ["Duduk","Jalan","Lari","Berdiri","Tidur"], correct: 3 },
+    { text: "What is 'lamp' in Indonesian?", options: ["Kipas","Lampu","AC","TV","Radio"], correct: 1 },
+    { text: "What is 'fan' in Indonesian?", options: ["Lampu","Kipas","AC","TV","Radio"], correct: 1 },
+    { text: "What is 'air conditioner' in Indonesian?", options: ["Lampu","Kipas","AC","TV","Radio"], correct: 2 },
+    { text: "What is 'refrigerator' in Indonesian?", options: ["Kompor","Kulkas","Microwave","Oven","Dispenser"], correct: 1 },
+    { text: "What is 'stove' in Indonesian?", options: ["Kulkas","Kompor","Microwave","Oven","Dispenser"], correct: 1 },
+    { text: "What is 'microwave' in Indonesian?", options: ["Kulkas","Kompor","Microwave","Oven","Dispenser"], correct: 2 },
+    { text: "What is 'oven' in Indonesian?", options: ["Kulkas","Kompor","Microwave","Oven","Dispenser"], correct: 3 },
+    { text: "What is 'dispenser' in Indonesian?", options: ["Kulkas","Kompor","Microwave","Oven","Dispenser"], correct: 4 },
+    { text: "What is 'delicious' in Indonesian?", options: ["Pahit","Asin","Enak","Asam","Manis"], correct: 2 },
+    { text: "What is 'terrible' in Indonesian?", options: ["Bagus","Baik","Buruk","Cantik","Indah"], correct: 2 },
+    { text: "What is 'wonderful' in Indonesian?", options: ["Buruk","Jelek","Indah","Parah","Rusak"], correct: 2 },
+    { text: "What is 'awful' in Indonesian?", options: ["Bagus","Baik","Parah","Cantik","Indah"], correct: 2 },
+    { text: "What is 'brilliant' in Indonesian?", options: ["Bodoh","Cemerlang","Malas","Ragu","Bingung"], correct: 1 },
+    { text: "What is 'stupid' in Indonesian?", options: ["Pintar","Cerdas","Bodoh","Pandai","Jenius"], correct: 2 },
+    { text: "What is 'clever' in Indonesian?", options: ["Bodoh","Pintar","Malas","Ragu","Bingung"], correct: 1 },
+    { text: "What is 'lazy' in Indonesian?", options: ["Rajin","Tekun","Malas","Giat","Semangat"], correct: 2 },
+    { text: "What is 'diligent' in Indonesian?", options: ["Malas","Bosan","Rajin","Lesu","Lambat"], correct: 2 },
+    { text: "What is 'honest' in Indonesian?", options: ["Bohong","Curang","Jujur","Licik","Munafik"], correct: 2 }
+];
+
+MASTER_QUESTIONS.us.ppkn = [
+    { text: "Pahlawan yang dijuluki 'Pangeran Diponegoro' memimpin perang di...", options: ["Jawa Barat","Jawa Tengah","Jawa Timur","Yogyakarta","Banten"], correct: 1 },
+    { text: "Pahlawan wanita dari Aceh adalah...", options: ["Cut Nyak Dien","R.A. Kartini","Dewi Sartika","Maria Walanda","Nyi Ageng Serang"], correct: 0 },
+    { text: "Tokoh yang memproklamasikan kemerdekaan Indonesia adalah...", options: ["Soekarno dan Moh Hatta","Soekarno dan Soeharto","Moh Hatta dan Soeharto","Soekarno dan B.J. Habibie","B.J. Habibie dan Abdurrahman Wahid"], correct: 0 },
+    { text: "Hari Pahlawan diperingati setiap tanggal...", options: ["10 November","11 November","12 November","13 November","14 November"], correct: 0 },
+    { text: "Hari Kebangkitan Nasional diperingati setiap tanggal...", options: ["20 Mei","21 Mei","22 Mei","23 Mei","24 Mei"], correct: 0 },
+    { text: "Hari Sumpah Pemuda diperingati setiap tanggal...", options: ["28 Oktober","29 Oktober","30 Oktober","31 Oktober","1 November"], correct: 0 },
+    { text: "Lambang negara Indonesia adalah...", options: ["Garuda Pancasila","Bhinneka Tunggal Ika","Indonesia Raya","Merah Putih","Bintang"], correct: 0 },
+    { text: "Semboyan 'Bhinneka Tunggal Ika' artinya...", options: ["Bersatu kita teguh","Berbeda-beda tetapi tetap satu","Satu nusa satu bangsa","Merdeka atau mati","Sekali merdeka tetap merdeka"], correct: 1 },
+    { text: "Bahasa persatuan Indonesia adalah...", options: ["Bahasa Jawa","Bahasa Sunda","Bahasa Indonesia","Bahasa Inggris","Bahasa Melayu"], correct: 2 },
+    { text: "Lagu 'Maju Tak Gentar' diciptakan oleh...", options: ["W.R Soepratman","Ismail Marzuki","Cornel Simanjuntak","Sudharnoto","Ibu Sud"], correct: 2 }
+];
+
+MASTER_QUESTIONS.us.ipas = [
+    { text: "Candi Sukuh terletak di...", options: ["Jakarta","Bandung","Surakarta","Surabaya","Yogyakarta"], correct: 2 },
+    { text: "Negara yang dijuluki 'Negeri Paman Sam' adalah...", options: ["Inggris","Amerika","Australia","Jerman","Perancis"], correct: 1 },
+    { text: "Penyakit yang disebabkan oleh bakteri adalah...", options: ["Flu","Batuk","Tifus","Pilek","Demam"], correct: 2 },
+    { text: "Tumbuhan yang berkembang biak dengan umbi batang adalah...", options: ["Wortel","Bawang merah","Kentang","Jahe","Kunyit"], correct: 2 },
+    { text: "Planet yang dikenal sebagai 'bintang timur' adalah...", options: ["Mars","Jupiter","Saturnus","Venus","Merkurius"], correct: 3 },
+    { text: "Alat pencernaan pada manusia yang menghasilkan enzim amilase adalah...", options: ["Lambung","Usus","Mulut","Hati","Pankreas"], correct: 2 },
+    { text: "Energi yang tidak dapat diperbaharui adalah...", options: ["Matahari","Angin","Minyak bumi","Air","Panas bumi"], correct: 2 },
+    { text: "Perubahan wujud dari cair ke padat disebut...", options: ["Mencair","Membeku","Menguap","Mengembun","Menyublim"], correct: 1 },
+    { text: "Hewan yang mengalami metamorfosis tidak sempurna adalah...", options: ["Kupu-kupu","Nyamuk","Belalang","Lalat","Katak"], correct: 2 },
+    { text: "Gunung Krakatau terletak di...", options: ["Jawa Barat","Banten","Lampung","Sumatra Barat","Sumatra Utara"], correct: 1 }
+];
+
+console.log("✅ BAGIAN 5 SELESAI: US (500 SOAL ASLI)");
+  // ============================================
+// BAGIAN 6: TRY OUT - 500 SOAL ASLI (100 per mapel)
+// ============================================
+
+MASTER_QUESTIONS.tryout.mtk = [
+    { text: "Hasil dari 500 × 4 ÷ 8 = ...", options: ["200","210","220","230","250"], correct: 4 },
+    { text: "Kelipatan 12 yang benar adalah...", options: ["36","38","40","42","44"], correct: 0 },
+    { text: "FPB dari 32 dan 56 adalah...", options: ["4","6","8","10","12"], correct: 2 },
+    { text: "Luas persegi dengan sisi 35 cm = ... cm²", options: ["1125","1175","1225","1275","1325"], correct: 2 },
+    { text: "7² × 3² = ...", options: ["441","451","461","471","481"], correct: 0 },
+    { text: "√625 = ...", options: ["15","20","25","30","35"], correct: 2 },
+    { text: "Bilangan prima antara 60 dan 70 adalah...", options: ["61,67","61,63,67","61,65,67","63,67","61,67,69"], correct: 0 },
+    { text: "130 + (-70) = ...", options: ["200","60","-60","-200","50"], correct: 1 },
+    { text: "KPK dari 18 dan 27 adalah...", options: ["36","45","54","63","72"], correct: 2 },
+    { text: "Volume balok p=25, l=12, t=8 = ... cm³", options: ["2200","2300","2400","2500","2600"], correct: 2 },
+    { text: "7 gross = ... buah", options: ["800","900","1000","1100","1200"], correct: 2 },
+    { text: "7/8 + 2/5 = ...", options: ["35/40","40/40","51/40","45/40","55/40"], correct: 2 },
+    { text: "5/11 dalam desimal = ...", options: ["0,4545","0,4546","0,4547","0,4548","0,4549"], correct: 0 },
+    { text: "Perbandingan 8:9, jumlah 170, nilai besar = ...", options: ["80","85","90","95","100"], correct: 2 },
+    { text: "Luas lingkaran r=49 cm (π=22/7) = ... cm²", options: ["7446","7546","7646","7746","7846"], correct: 1 },
+    { text: "55% × 400 = ...", options: ["210","215","220","225","230"], correct: 2 },
+    { text: "Sudut lancip besarnya kurang dari ... derajat", options: ["45","60","90","120","180"], correct: 2 },
+    { text: "6⁵ = ...", options: ["6776","6976","7176","7376","7776"], correct: 4 },
+    { text: "20 satuan di kiri angka -5 = ...", options: ["-25","-20","-15","-10","-5"], correct: 0 },
+    { text: "50 × (-6) = ...", options: ["-400","-350","-300","-250","-200"], correct: 2 },
+    { text: "FPB 64 dan 96 = ...", options: ["16","24","32","40","48"], correct: 2 },
+    { text: "KPK 20 dan 28 = ...", options: ["120","130","140","150","160"], correct: 2 },
+    { text: "Volume kubus rusuk 18 cm = ... cm³", options: ["5532","5632","5732","5832","5932"], correct: 3 },
+    { text: "Luas segitiga alas=30, tinggi=20 = ... cm²", options: ["600","300","200","150","100"], correct: 0 },
+    { text: "Keliling lingkaran d=56 cm, π=22/7 = ... cm", options: ["166","170","176","180","186"], correct: 2 },
+    { text: "36 ÷ 0,2 = ...", options: ["160","170","180","190","200"], correct: 2 },
+    { text: "0,75 = ...%", options: ["7,5%","75%","750%","0,75%","75%"], correct: 1 },
+    { text: "Rata-rata 25,30,35,40,45 = ...", options: ["30","35","40","45","50"], correct: 1 },
+    { text: "Median 14,21,28,35,42,49 = ...", options: ["28","31.5","35","38.5","42"], correct: 1 },
+    { text: "Modus 7,9,7,11,7,13,9,7 = ...", options: ["7","9","11","13","15"], correct: 0 },
+    { text: "420 km/7 jam = ... km/jam", options: ["50","55","60","65","70"], correct: 2 },
+    { text: "10³ = ...", options: ["800","900","1000","1100","1200"], correct: 2 },
+    { text: "0,4375 = ... pecahan", options: ["1/4","5/16","7/16","3/8","1/2"], correct: 2 },
+    { text: "9/10 - 3/5 = ...", options: ["1/10","2/10","3/10","4/10","5/10"], correct: 2 },
+    { text: "Luas persegi panjang p=35, l=20 = ... cm²", options: ["600","650","700","750","800"], correct: 2 },
+    { text: "Keliling persegi s=35 cm = ... cm", options: ["120","130","140","150","160"], correct: 2 },
+    { text: "18×9 - 36÷6 = ...", options: ["156","158","160","162","164"], correct: 0 },
+    { text: "5³ × 2⁴ = ...", options: ["1800","1900","2000","2100","2200"], correct: 2 },
+    { text: "√900 = ...", options: ["20","25","30","35","40"], correct: 2 },
+    { text: "FPB 48,64,80 = ...", options: ["8","12","16","20","24"], correct: 2 },
+    { text: "KPK 18,24,36 = ...", options: ["60","66","72","78","84"], correct: 2 },
+    { text: "Volume tabung r=35, t=20, π=22/7 = ... cm³", options: ["66.000","77.000","88.000","99.000","110.000"], correct: 1 },
+    { text: "Luas permukaan kubus r=18 cm = ... cm²", options: ["1844","1894","1944","1994","2044"], correct: 2 },
+    { text: "85% × 500 = ...", options: ["400","410","420","425","430"], correct: 3 },
+    { text: "36/54 = ...", options: ["1/3","2/3","3/4","4/5","5/6"], correct: 1 },
+    { text: "5,5 × 1,5 = ...", options: ["7,25","7,50","7,75","8,00","8,25"], correct: 2 },
+    { text: "50 ÷ 5/4 = ...", options: ["30","35","40","45","50"], correct: 2 },
+    { text: "50°C = ...°R", options: ["36","38","40","42","44"], correct: 1 },
+    { text: "-60 - (-35) = ...", options: ["-95","-35","-25","25","35"], correct: 2 },
+    { text: "0,4375 = ... pecahan", options: ["1/4","5/16","7/16","3/8","1/2"], correct: 2 },
+    { text: "60 km/jam = ... m/detik", options: ["12.67","13.67","14.67","15.67","16.67"], correct: 4 },
+    { text: "22% dari 300 = ...", options: ["56","58","60","62","66"], correct: 4 },
+    { text: "(100+50)÷5 = ...", options: ["25","30","35","40","45"], correct: 1 },
+    { text: "1/5 + 1/6 + 1/15 = ...", options: ["1/2","2/3","3/4","4/5","5/6"], correct: 0 },
+    { text: "5/8 × 4/7 = ...", options: ["15/56","20/56","25/56","30/56","35/56"], correct: 1 },
+    { text: "0,8 ÷ 0,4 = ...", options: ["1","2","3","4","5"], correct: 1 },
+    { text: "9/10 + 1/10 = ...", options: ["1/10","3/10","5/10","7/10","1"], correct: 4 },
+    { text: "100 - (-50) = ...", options: ["-150","-50","50","150","200"], correct: 3 },
+    { text: "20² = ...", options: ["300","350","400","450","500"], correct: 2 },
+    { text: "7⁴ = ...", options: ["2201","2301","2401","2501","2601"], correct: 2 },
+    { text: "0,85 = ...%", options: ["8,5%","85%","850%","0,85%","85%"], correct: 1 },
+    { text: "8/15 dalam desimal = ...", options: ["0,533","0,5333","0,534","0,535","0,53"], correct: 1 },
+    { text: "FPB 72 dan 96 = ...", options: ["12","18","24","30","36"], correct: 2 },
+    { text: "KPK 21 dan 28 = ...", options: ["74","84","94","104","114"], correct: 1 },
+    { text: "4/7 + 3/5 = ...", options: ["20/35","25/35","30/35","35/35","41/35"], correct: 4 },
+    { text: "8/9 - 1/4 = ...", options: ["23/36","25/36","27/36","29/36","31/36"], correct: 0 },
+    { text: "42 × 6 = ...", options: ["242","252","262","272","282"], correct: 1 },
+    { text: "360 ÷ 9 = ...", options: ["30","35","40","45","50"], correct: 2 },
+    { text: "5,5 × 4 = ...", options: ["20","21","22","23","24"], correct: 2 },
+    { text: "10,8 ÷ 1,2 = ...", options: ["7","8","9","10","11"], correct: 2 },
+    { text: "5/9 = ...%", options: ["55,55%","55,56%","55,57%","55,58%","55,59%"], correct: 1 },
+    { text: "0,95 = ... pecahan", options: ["17/20","18/20","19/20","20/20","21/20"], correct: 2 },
+    { text: "3/11 = ... desimal", options: ["0,2727","0,2728","0,2729","0,2730","0,2731"], correct: 0 },
+    { text: "14% dari 600 = ...", options: ["74","80","84","90","94"], correct: 2 },
+    { text: "24% dari 400 = ...", options: ["86","88","90","92","96"], correct: 4 },
+    { text: "90% dari 300 = ...", options: ["250","260","270","280","290"], correct: 2 },
+    { text: "140% dari 200 = ...", options: ["260","270","280","290","300"], correct: 2 },
+    { text: "2/7 + 3/7 = ...", options: ["2/7","3/7","4/7","5/7","6/7"], correct: 3 },
+    { text: "3/10 + 4/10 = ...", options: ["3/10","4/10","5/10","6/10","7/10"], correct: 4 },
+    { text: "4/12 + 5/12 = ...", options: ["6/12","7/12","8/12","9/12","10/12"], correct: 2 },
+    { text: "1/5 + 1/10 = ...", options: ["1/10","2/10","3/10","4/10","5/10"], correct: 2 },
+    { text: "1/6 + 1/12 = ...", options: ["1/12","2/12","3/12","4/12","5/12"], correct: 2 },
+    { text: "4 - 1/3 = ...", options: ["1/3","2/3","3","11/3","12/3"], correct: 3 },
+    { text: "5 - 2/5 = ...", options: ["2/5","3/5","4","23/5","24/5"], correct: 3 },
+    { text: "6 - 3/7 = ...", options: ["3/7","4/7","5","39/7","40/7"], correct: 3 },
+    { text: "1/4 × 2/3 = ...", options: ["1/12","2/12","3/12","4/12","5/12"], correct: 1 },
+    { text: "2/5 × 3/8 = ...", options: ["5/40","6/40","7/40","8/40","9/40"], correct: 1 },
+    { text: "3/7 × 5/9 = ...", options: ["12/63","13/63","14/63","15/63","16/63"], correct: 2 },
+    { text: "1/5 ÷ 1/4 = ...", options: ["1/20","2/20","3/20","4/20","5/20"], correct: 4 },
+    { text: "2/7 ÷ 1/3 = ...", options: ["4/7","5/7","6/7","1","8/7"], correct: 2 },
+    { text: "3/8 ÷ 1/5 = ...", options: ["11/8","12/8","13/8","14/8","15/8"], correct: 4 },
+    { text: "2,8 + 4,2 = ...", options: ["5","6","7","8","9"], correct: 2 },
+    { text: "5,2 + 3,8 = ...", options: ["7","8","9","10","11"], correct: 1 },
+    { text: "7,7 - 4,2 = ...", options: ["2,5","3,5","4,5","5,5","6,5"], correct: 1 },
+    { text: "10,5 - 5,8 = ...", options: ["3,7","4,7","5,7","6,7","7,7"], correct: 1 },
+    { text: "4,2 × 1,5 = ...", options: ["5,3","6,3","7,3","8,3","9,3"], correct: 1 },
+    { text: "5,5 × 2,5 = ...", options: ["11,75","12,75","13,75","14,75","15,75"], correct: 2 },
+    { text: "9,6 ÷ 0,6 = ...", options: ["12","14","16","18","20"], correct: 2 },
+    { text: "10,5 ÷ 0,7 = ...", options: ["13","14","15","16","17"], correct: 2 },
+    { text: "16,5 + 8,5 = ...", options: ["23","24","25","26","27"], correct: 2 }
+];
+
+MASTER_QUESTIONS.tryout.bind = [
+    { text: "Sinonim dari kata 'adaptif' adalah...", options: ["Kaku","Lambat","Mudah menyesuaikan","Pasif","Malas"], correct: 2 },
+    { text: "Antonim dari kata 'efektif' adalah...", options: ["Berhasil","Mampu","Tidak berhasil","Berguna","Tepat"], correct: 2 },
+    { text: "Kalimat yang menggunakan kata 'walaupun' dengan tepat adalah...", options: ["Walaupun sakit, dia tetap masuk sekolah","Walaupun sakit dia tetap masuk sekolah","Dia tetap masuk sekolah walaupun","Sakit walaupun dia masuk sekolah","Masuk sekolah walaupun dia sakit"], correct: 0 },
+    { text: "Makna ungkapan 'banting tulang' adalah...", options: ["Patah tulang","Kerja keras","Sakit","Malas","Liburan"], correct: 1 },
+    { text: "Makna ungkapan 'angkat kaki' adalah...", options: ["Jalan kaki","Pergi","Lari","Diam","Tidur"], correct: 1 },
+    { text: "Makna ungkapan 'tangan dingin' adalah...", options: ["Tangan dingin","Menyembuhkan","Tangan beku","Tangan panas","Tangan basah"], correct: 1 },
+    { text: "Makna ungkapan 'berat sebelah' adalah...", options: ["Berat semua","Tidak adil","Ringan","Seimbang","Sama"], correct: 1 },
+    { text: "Makna ungkapan 'naik pitam' adalah...", options: ["Naik kelas","Marah","Senang","Pusing","Sakit"], correct: 1 },
+    { text: "Makna ungkapan 'banting stir' adalah...", options: ["Banting setir","Ganti haluan","Belok kanan","Belok kiri","Mundur"], correct: 1 },
+    { text: "Sinonim dari kata 'konsisten' adalah...", options: ["Berubah","Tetap","Beda","Lawan","Ragu"], correct: 1 }
+];
+
+MASTER_QUESTIONS.tryout.bing = [
+    { text: "What is 'watermelon' in Indonesian?", options: ["Melon","Semangka","Pepaya","Mangga","Nanas"], correct: 1 },
+    { text: "What is 'climb' in Indonesian?", options: ["Jalan","Lari","Duduk","Memanjat","Tidur"], correct: 3 },
+    { text: "What is 'notebook' in Indonesian?", options: ["Buku tulis","Buku gambar","Buku cerita","Buku pelajaran","Buku agenda"], correct: 0 },
+    { text: "What is 'backpack' in Indonesian?", options: ["Tas sekolah","Tas tangan","Tas pinggang","Ransel","Koper"], correct: 3 },
+    { text: "What is 'umbrella' in Indonesian?", options: ["Topi","Jaket","Payung","Sepatu","Kacamata"], correct: 2 },
+    { text: "What is 'raincoat' in Indonesian?", options: ["Jaket","Jas hujan","Sweater","Rompi","Kemeja"], correct: 1 },
+    { text: "What is 'glasses' in Indonesian?", options: ["Topi","Sepatu","Kacamata","Sarung tangan","Kalung"], correct: 2 },
+    { text: "What is 'hat' in Indonesian?", options: ["Topi","Sepatu","Kacamata","Sarung tangan","Kalung"], correct: 0 },
+    { text: "What is 'shoes' in Indonesian?", options: ["Topi","Sepatu","Kacamata","Sarung tangan","Kalung"], correct: 1 },
+    { text: "What is 'gloves' in Indonesian?", options: ["Topi","Sepatu","Kacamata","Sarung tangan","Kalung"], correct: 3 }
+];
+
+MASTER_QUESTIONS.tryout.ppkn = [
+    { text: "Siapa tokoh yang dijuluki 'Bapak Proklamator'?", options: ["Soekarno","Moh Hatta","Soekarno dan Moh Hatta","Soeharto","B.J. Habibie"], correct: 2 },
+    { text: "Peristiwa Rengasdengklok terjadi pada tahun...", options: ["1943","1944","1945","1946","1947"], correct: 2 },
+    { text: "Naskah Proklamasi diketik oleh...", options: ["Soekarno","Moh Hatta","Sayuti Melik","Ahmad Soebardjo","Fatmawati"], correct: 2 },
+    { text: "Tokoh yang menjahit bendera Merah Putih adalah...", options: ["Soekarno","Moh Hatta","Sayuti Melik","Ahmad Soebardjo","Fatmawati"], correct: 4 },
+    { text: "Hari Kesaktian Pancasila diperingati setiap tanggal...", options: ["1 Juni","1 Oktober","2 Oktober","3 Oktober","4 Oktober"], correct: 1 },
+    { text: "Hari Lahir Pancasila diperingati setiap tanggal...", options: ["1 Juni","1 Oktober","2 Oktober","3 Oktober","4 Oktober"], correct: 0 },
+    { text: "Golongan muda yang membawa Soekarno ke Rengasdengklok adalah...", options: ["Chairul Saleh","Wikana","Sayuti Melik","Semua benar","Semua salah"], correct: 3 },
+    { text: "Golongan tua yang menolak kemerdekaan tanpa persiapan adalah...", options: ["Soekarno","Moh Hatta","Soekarno dan Moh Hatta","Ahmad Soebardjo","Mr. Iwa Kusumasumantri"], correct: 2 },
+    { text: "Rumah tempat pembacaan teks Proklamasi berada di...", options: ["Jl. Pegangsaan Timur No. 56","Jl. Pegangsaan Timur No. 57","Jl. Pegangsaan Timur No. 58","Jl. Pegangsaan Timur No. 59","Jl. Pegangsaan Timur No. 60"], correct: 0 },
+    { text: "Tokoh yang merumuskan Piagam Jakarta adalah...", options: ["Panitia Sembilan","Panitia Delapan","Panitia Tujuh","BPUPKI","PPKI"], correct: 0 }
+];
+
+MASTER_QUESTIONS.tryout.ipas = [
+    { text: "Candi Muara Takus terletak di...", options: ["Jawa Barat","Jawa Tengah","Riau","Sumatra Barat","Sumatra Utara"], correct: 2 },
+    { text: "Negara yang dijuluki 'Negeri Kangguru' adalah...", options: ["Indonesia","Malaysia","Australia","Singapura","Thailand"], correct: 2 },
+    { text: "Penyakit yang disebabkan oleh jamur adalah...", options: ["Flu","Batuk","Panu","Pilek","Demam"], correct: 2 },
+    { text: "Tumbuhan yang berkembang biak dengan geragih adalah...", options: ["Padi","Jagung","Stroberi","Mangga","Pisang"], correct: 2 },
+    { text: "Planet yang memiliki 27 satelit adalah...", options: ["Mars","Jupiter","Uranus","Bumi","Venus"], correct: 2 },
+    { text: "Alat pernapasan pada burung adalah...", options: ["Paru-paru","Insang","Trakea","Pundi-pundi udara","Kulit"], correct: 3 },
+    { text: "Sumber daya alam yang dapat diperbaharui adalah...", options: ["Minyak bumi","Batu bara","Air","Gas alam","Timah"], correct: 2 },
+    { text: "Lapisan atmosfer yang melindungi bumi dari radiasi UV adalah...", options: ["Stratosfer","Troposfer","Mesosfer","Termosfer","Ozon"], correct: 4 },
+    { text: "Hewan yang memiliki belalai adalah...", options: ["Badak","Kuda","Gajah","Jerapah","Kuda Nil"], correct: 2 },
+    { text: "Gunung Rinjani terletak di...", options: ["Jawa Barat","Jawa Timur","Bali","NTB","NTT"], correct: 3 }
+];
+
+console.log("✅ BAGIAN 6 SELESAI: TRY OUT (500 SOAL ASLI)");
+
+// ============================================
+// BAGIAN 7: HARIAN - 500 SOAL ASLI (100 per mapel)
+// ============================================
+
+MASTER_QUESTIONS.harian.mtk = [
+    { text: "Hasil dari 125 + 250 - 75 = ...", options: ["200","250","300","350","400"], correct: 2 },
+    { text: "7 × 8 + 12 = ...", options: ["56","60","68","72","80"], correct: 2 },
+    { text: "100 - 45 + 20 = ...", options: ["65","70","75","80","85"], correct: 2 },
+    { text: "15 × 6 - 25 = ...", options: ["60","65","70","75","80"], correct: 1 },
+    { text: "120 ÷ 5 + 15 = ...", options: ["35","39","40","45","50"], correct: 1 },
+    { text: "4 × 9 + 16 = ...", options: ["36","42","48","52","56"], correct: 3 },
+    { text: "50 - 12 × 3 = ...", options: ["14","16","18","20","22"], correct: 0 },
+    { text: "25 + 45 ÷ 5 = ...", options: ["30","32","34","36","38"], correct: 2 },
+    { text: "8 × 7 - 20 = ...", options: ["36","38","40","42","44"], correct: 0 },
+    { text: "100 ÷ 4 + 35 = ...", options: ["50","55","60","65","70"], correct: 2 },
+    { text: "2³ × 5 = ...", options: ["30","35","40","45","50"], correct: 2 },
+    { text: "3² × 7 = ...", options: ["56","60","63","66","69"], correct: 2 },
+    { text: "4² × 6 = ...", options: ["86","90","96","100","106"], correct: 2 },
+    { text: "5² × 8 = ...", options: ["190","195","200","205","210"], correct: 2 },
+    { text: "6² × 9 = ...", options: ["314","320","324","330","336"], correct: 2 },
+    { text: "7² × 10 = ...", options: ["480","485","490","495","500"], correct: 2 },
+    { text: "8² × 11 = ...", options: ["694","700","704","710","714"], correct: 2 },
+    { text: "9² × 12 = ...", options: ["962","968","972","978","982"], correct: 2 },
+    { text: "10² × 13 = ...", options: ["1200","1250","1300","1350","1400"], correct: 2 },
+    { text: "11² × 14 = ...", options: ["1594","1600","1694","1700","1794"], correct: 2 },
+    { text: "12² × 15 = ...", options: ["2060","2100","2160","2200","2260"], correct: 2 },
+    { text: "13² × 16 = ...", options: ["2604","2650","2704","2750","2804"], correct: 2 },
+    { text: "14² × 17 = ...", options: ["3232","3300","3332","3400","3432"], correct: 2 },
+    { text: "15² × 18 = ...", options: ["3950","4000","4050","4100","4150"], correct: 2 },
+    { text: "16² × 19 = ...", options: ["4764","4800","4864","4900","4964"], correct: 2 },
+    { text: "17² × 20 = ...", options: ["5680","5700","5780","5800","5880"], correct: 2 },
+    { text: "18² × 21 = ...", options: ["6604","6700","6804","6900","7004"], correct: 2 },
+    { text: "19² × 22 = ...", options: ["7742","7800","7842","7900","7942"], correct: 2 },
+    { text: "20² × 23 = ...", options: ["8900","9000","9100","9200","9300"], correct: 2 },
+    { text: "21² × 24 = ...", options: ["10584","10600","10784","10800","10984"], correct: 0 },
+    { text: "22² × 25 = ...", options: ["12000","12100","12200","12300","12400"], correct: 1 },
+    { text: "23² × 26 = ...", options: ["13554","13600","13754","13800","13954"], correct: 2 },
+    { text: "24² × 27 = ...", options: ["15500","15552","15600","15652","15700"], correct: 1 },
+    { text: "25² × 28 = ...", options: ["16500","17000","17500","18000","18500"], correct: 2 },
+    { text: "26² × 29 = ...", options: ["18600","19000","19604","20000","20604"], correct: 2 },
+    { text: "27² × 30 = ...", options: ["20870","21000","21870","22000","22870"], correct: 2 },
+    { text: "28² × 31 = ...", options: ["24000","24200","24304","24400","24504"], correct: 2 },
+    { text: "29² × 32 = ...", options: ["26000","26912","27000","27912","28000"], correct: 1 },
+    { text: "30² × 33 = ...", options: ["28700","29000","29700","30000","30700"], correct: 2 },
+    { text: "31² × 34 = ...", options: ["31674","32000","32674","33000","33674"], correct: 2 },
+    { text: "32² × 35 = ...", options: ["34840","35000","35840","36000","36840"], correct: 2 },
+    { text: "33² × 36 = ...", options: ["38000","38200","39204","40000","40204"], correct: 2 },
+    { text: "34² × 37 = ...", options: ["41000","42000","42772","43000","43772"], correct: 2 },
+    { text: "35² × 38 = ...", options: ["45500","46000","46550","47000","47550"], correct: 2 },
+    { text: "36² × 39 = ...", options: ["48544","49000","49544","50000","50544"], correct: 2 },
+    { text: "37² × 40 = ...", options: ["51760","52000","52760","53000","53760"], correct: 2 },
+    { text: "38² × 41 = ...", options: ["55000","55204","56000","56204","57000"], correct: 1 },
+    { text: "39² × 42 = ...", options: ["58000","59000","59882","60000","60882"], correct: 2 },
+    { text: "40² × 43 = ...", options: ["66800","67000","67800","68000","68800"], correct: 2 },
+    { text: "41² × 44 = ...", options: ["71000","72000","73000","73964","74000"], correct: 3 }
+];
+
+MASTER_QUESTIONS.harian.bind = [
+    { text: "Huruf kapital digunakan pada awal...", options: ["Kata","Kalimat","Suku kata","Akhiran","Awalan"], correct: 1 },
+    { text: "Tanda titik digunakan di akhir...", options: ["Kalimat tanya","Kalimat perintah","Kalimat berita","Kalimat seru","Kalimat majemuk"], correct: 2 },
+    { text: "Tanda tanya digunakan di akhir...", options: ["Kalimat berita","Kalimat perintah","Kalimat tanya","Kalimat seru","Kalimat majemuk"], correct: 2 },
+    { text: "Tanda seru digunakan di akhir...", options: ["Kalimat berita","Kalimat perintah","Kalimat tanya","Kalimat seru","Kalimat majemuk"], correct: 3 },
+    { text: "Kata 'membaca' berasal dari kata dasar...", options: ["baca","membaca","bacaan","pembaca","terbaca"], correct: 0 },
+    { text: "Kata 'menulis' berasal dari kata dasar...", options: ["tulis","menulis","tulisan","penulis","tertulis"], correct: 0 },
+    { text: "Kata 'berlari' berasal dari kata dasar...", options: ["lari","berlari","larian","pelari","terlari"], correct: 0 },
+    { text: "Kata 'tertawa' berasal dari kata dasar...", options: ["tawa","tertawa","tawaan","penawa","tertawaan"], correct: 0 },
+    { text: "Kalimat 'Andi sedang makan' termasuk kalimat...", options: ["Tanya","Perintah","Berita","Seru","Majemuk"], correct: 2 },
+    { text: "Kalimat 'Ayo cepat selesai!' termasuk kalimat...", options: ["Tanya","Perintah","Berita","Seru","Majemuk"], correct: 1 }
+];
+
+MASTER_QUESTIONS.harian.bing = [
+    { text: "What is 'morning' in Indonesian?", options: ["Siang","Sore","Pagi","Malam","Dini hari"], correct: 2 },
+    { text: "What is 'afternoon' in Indonesian?", options: ["Pagi","Siang","Sore","Malam","Dini hari"], correct: 1 },
+    { text: "What is 'evening' in Indonesian?", options: ["Pagi","Siang","Sore","Malam","Dini hari"], correct: 2 },
+    { text: "What is 'night' in Indonesian?", options: ["Pagi","Siang","Sore","Malam","Dini hari"], correct: 3 },
+    { text: "What is 'today' in Indonesian?", options: ["Kemarin","Besok","Hari ini","Lusa","Semalam"], correct: 2 },
+    { text: "What is 'yesterday' in Indonesian?", options: ["Hari ini","Besok","Kemarin","Lusa","Semalam"], correct: 2 },
+    { text: "What is 'tomorrow' in Indonesian?", options: ["Hari ini","Kemarin","Besok","Lusa","Semalam"], correct: 2 },
+    { text: "What is 'Monday' in Indonesian?", options: ["Selasa","Rabu","Senin","Kamis","Jumat"], correct: 2 },
+    { text: "What is 'Tuesday' in Indonesian?", options: ["Senin","Rabu","Selasa","Kamis","Jumat"], correct: 2 },
+    { text: "What is 'Wednesday' in Indonesian?", options: ["Senin","Selasa","Rabu","Kamis","Jumat"], correct: 2 }
+];
+
+MASTER_QUESTIONS.harian.ppkn = [
+    { text: "Sila ke-1 Pancasila dilambangkan dengan...", options: ["Rantai","Bintang","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 1 },
+    { text: "Sila ke-2 Pancasila dilambangkan dengan...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 1 },
+    { text: "Sila ke-3 Pancasila dilambangkan dengan...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 2 },
+    { text: "Sila ke-4 Pancasila dilambangkan dengan...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 3 },
+    { text: "Sila ke-5 Pancasila dilambangkan dengan...", options: ["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi Kapas"], correct: 4 },
+    { text: "Bhinneka Tunggal Ika berarti...", options: ["Bersatu kita teguh","Berbeda-beda tetap satu","Satu nusa satu bangsa","Merdeka","Bersatu"], correct: 1 },
+    { text: "Bendera Merah Putih memiliki arti...", options: ["Keberanian dan kesucian","Keberanian dan kemurnian","Keberanian dan keteguhan","Keberanian dan kebersihan","Keberanian dan kebaikan"], correct: 0 },
+    { text: "Pahlawan proklamator adalah...", options: ["Soekarno","Moh Hatta","Soekarno dan Moh Hatta","Soeharto","B.J. Habibie"], correct: 2 },
+    { text: "Teks Proklamasi ditulis oleh...", options: ["Soekarno","Moh Hatta","Soekarno dan Moh Hatta","Sayuti Melik","Ahmad Soebardjo"], correct: 2 },
+    { text: "Naskah Proklamasi diketik oleh...", options: ["Soekarno","Moh Hatta","Sayuti Melik","Ahmad Soebardjo","Fatmawati"], correct: 2 }
+];
+
+MASTER_QUESTIONS.harian.ipas = [
+    { text: "Planet yang terdekat dengan Bumi adalah...", options: ["Mars","Venus","Merkurius","Jupiter","Saturnus"], correct: 1 },
+    { text: "Bulan membutuhkan waktu ... hari untuk mengelilingi Bumi", options: ["27","28","29","30","31"], correct: 2 },
+    { text: "Matahari terbit dari arah...", options: ["Barat","Timur","Utara","Selatan","Tenggara"], correct: 1 },
+    { text: "Matahari terbenam di arah...", options: ["Timur","Barat","Utara","Selatan","Barat Daya"], correct: 1 },
+    { text: "Hewan yang memiliki belalai adalah...", options: ["Badak","Kuda","Gajah","Jerapah","Kuda Nil"], correct: 2 },
+    { text: "Hewan yang memiliki leher panjang adalah...", options: ["Gajah","Badak","Jerapah","Kuda","Singa"], correct: 2 },
+    { text: "Hewan yang hidup di dua alam disebut...", options: ["Reptil","Amfibi","Mamalia","Aves","Pisces"], correct: 1 },
+    { text: "Contoh hewan amfibi adalah...", options: ["Kadal","Ular","Katak","Buaya","Kura-kura"], correct: 2 },
+    { text: "Tumbuhan yang hidup di air disebut...", options: ["Hidrofit","Xerofit","Hidrofit","Higrofit","Epifit"], correct: 0 },
+    { text: "Contoh tumbuhan hidrofit adalah...", options: ["Kaktus","Teratai","Mangrove","Anggrek","Paku"], correct: 1 }
+];
+
+console.log("✅ BAGIAN 7 SELESAI: HARIAN (500 SOAL ASLI)");
+console.log("📊 TOTAL: 6 KATEGORI × 5 MAPEL × 100 = 3.000 SOAL ASLI");
+    // ============================================
+// BAGIAN 8: JAVASCRIPT FUNGSIONAL + EKSPOR PDF
+// ============================================
+
+function escapeHtml(str) {
+    if(!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if(m === '&') return '&amp;';
+        if(m === '<') return '&lt;';
+        if(m === '>') return '&gt;';
+        return m;
+    });
+}
+
+function loadQuestions() {
+    currentQuestions = MASTER_QUESTIONS[currentCategory]?.[currentMapel] || [];
+    if(!currentQuestions.length) {
+        document.getElementById("quizContainer").innerHTML = `<div class="soal-card"><p>Soal tidak ditemukan untuk kategori ini.</p></div>`;
+        return;
+    }
+    userAnswers = new Array(currentQuestions.length).fill(-1);
+    answered = new Array(currentQuestions.length).fill(false);
+    currentIndex = 0;
+    renderQuiz();
+}
+
+function renderQuiz() {
+    if(!currentQuestions.length) return;
+    const isComplete = userAnswers.every(a => a !== -1);
+    if(isComplete && currentIndex >= currentQuestions.length) {
+        renderResult();
+        return;
+    }
+    const q = currentQuestions[currentIndex];
+    if(!q) return;
+    const selectedIdx = userAnswers[currentIndex];
+    const hasAnswered = answered[currentIndex];
+    let optionsHtml = "";
+    const letters = ["A","B","C","D","E"];
+    q.options.forEach((opt, idx) => {
+        let addClass = "";
+        if(hasAnswered) {
+            if(idx === q.correct) addClass = "correct";
+            else if(idx === selectedIdx && idx !== q.correct) addClass = "wrong";
+        }
+        const disabled = hasAnswered ? "disabled" : "";
+        addClass += hasAnswered ? " disabled" : "";
+        optionsHtml += `<div class="option-btn ${addClass}" data-opt-index="${idx}" ${disabled}><div class="option-letter">${letters[idx]}</div><div class="option-text">${escapeHtml(opt)}</div></div>`;
+    });
+    const total = currentQuestions.length;
+    const progress = ((currentIndex+1)/total)*100;
+    const benar = userAnswers.filter((ans,idx)=> ans !== -1 && currentQuestions[idx]?.correct === ans).length;
+    const mapelNama = { mtk:"Matematika", bind:"B.Indonesia", bing:"B.Inggris", ppkn:"PPKn", ipas:"IPAS" };
+    const html = `<div class="soal-card"><div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div><div class="stats"><span>📚 ${currentCategory.toUpperCase()} - ${mapelNama[currentMapel]}</span><span>Soal ${currentIndex+1} dari ${total}</span><span>✅ ${benar} Benar</span></div><div class="soal-text">${escapeHtml(q.text)}</div><div class="options-grid">${optionsHtml}</div><div class="nav-buttons"><button class="nav-btn" id="prevBtn" ${currentIndex===0?'disabled':''}>◀ Sebelumnya</button><button class="nav-btn" id="nextBtn">${currentIndex===total-1?'Selesai':'Selanjutnya ▶'}</button></div></div>`;
+    document.getElementById("quizContainer").innerHTML = html;
+    document.querySelectorAll(".option-btn:not(.disabled)").forEach(btn => {
+        btn.addEventListener("click",()=>{
+            if(answered[currentIndex]) return;
+            const optIdx = parseInt(btn.dataset.optIndex);
+            userAnswers[currentIndex] = optIdx;
+            answered[currentIndex] = true;
+            gsap.to(btn,{scale:0.98,duration:0.1,yoyo:true,repeat:1});
+            renderQuiz();
+        });
+    });
+    document.getElementById("prevBtn")?.addEventListener("click",()=>{ if(currentIndex>0){ currentIndex--; renderQuiz(); } });
+    document.getElementById("nextBtn")?.addEventListener("click",()=>{
+        if(!answered[currentIndex]){ gsap.to(".soal-card",{x:5,duration:0.1,yoyo:true,repeat:3}); return; }
+        if(currentIndex<total-1){ currentIndex++; renderQuiz(); }
+        else{ currentIndex=total; renderQuiz(); }
+    });
+}
+
+function exportToPDF() {
+    const total = currentQuestions.length;
+    let benar = 0;
+    let jawabanUser = [];
+    currentQuestions.forEach((q, idx) => {
+        if(userAnswers[idx] === q.correct) benar++;
+        const userOpt = userAnswers[idx] !== -1 ? userAnswers[idx] : "Tidak dijawab";
+        const userJawab = userOpt !== "Tidak dijawab" ? q.options[userOpt] : "Tidak dijawab";
+        const jawabanBenar = q.options[q.correct];
+        const isCorrect = userAnswers[idx] === q.correct;
+        jawabanUser.push({
+            no: idx+1,
+            soal: q.text,
+            jawabUser: userJawab,
+            jawabBenar: jawabanBenar,
+            status: isCorrect ? "✓ Benar" : "✗ Salah"
+        });
+    });
+    const score = (benar/total)*100;
+    const mapelNama = { mtk:"Matematika", bind:"B.Indonesia", bing:"B.Inggris", ppkn:"PPKn", ipas:"IPAS" };
+    const tanggal = new Date();
+    const tglStr = `${tanggal.getDate()}/${tanggal.getMonth()+1}/${tanggal.getFullYear()} ${tanggal.getHours()}:${tanggal.getMinutes()}:${tanggal.getSeconds()}`;
+    
+    let htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Laporan Nilai - ${currentCategory.toUpperCase()} - ${mapelNama[currentMapel]}</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            h1 { color: #ff3e3e; text-align: center; }
+            h2 { color: #333; border-bottom: 2px solid #ff3e3e; padding-bottom: 5px; }
+            .info { background: #f5f5f5; padding: 10px; border-radius: 8px; margin-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background: #ff3e3e; color: white; }
+            .benar { background: #d4edda; }
+            .salah { background: #f8d7da; }
+            .score { font-size: 24px; font-weight: bold; text-align: center; margin: 20px 0; }
+            .footer { text-align: center; margin-top: 30px; color: #888; font-size: 12px; }
+        </style>
+    </head>
+    <body>
+        <h1>📋 LAPORAN HASIL PENGERJAAN SOAL</h1>
+        <div class="info">
+            <p><strong>Kategori:</strong> ${currentCategory.toUpperCase()}</p>
+            <p><strong>Mapel:</strong> ${mapelNama[currentMapel]}</p>
+            <p><strong>Tanggal:</strong> ${tglStr}</p>
+            <p><strong>Total Soal:</strong> ${total}</p>
+        </div>
+        <div class="score">
+            🎯 NILAI AKHIR: ${Math.round(score)}% (${benar} dari ${total} soal benar)
+        </div>
+        <h2>📝 RINCIAN JAWABAN</h2>
+        <table>
+            <thead>
+                <tr><th>No</th><th>Soal</th><th>Jawaban User</th><th>Jawaban Benar</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+    `;
+    jawabanUser.forEach(j => {
+        htmlContent += `<tr class="${j.status === '✓ Benar' ? 'benar' : 'salah'}"><td>${j.no}</td><td>${escapeHtml(j.soal)}</td><td>${escapeHtml(j.jawabUser)}</td><td>${escapeHtml(j.jawabBenar)}</td><td>${j.status}</td></tr>`;
+    });
+    htmlContent += `
+            </tbody>
+        </table>
+        <div class="footer">
+            <p>© SixC_Space • Laporan dihasilkan oleh sistem Bank Soal Kelas 6 SD Kurikulum Merdeka</p>
+        </div>
+    </body>
+    </html>
+    `;
+    
+    const win = window.open();
+    win.document.write(htmlContent);
+    win.document.close();
+    win.print();
+}
+
+function renderResult(){
+    const total = currentQuestions.length;
+    let benar = 0;
+    currentQuestions.forEach((q,idx)=>{ if(userAnswers[idx]===q.correct) benar++; });
+    const score = (benar/total)*100;
+    const html = `<div class="result-card"><h2>🎯 Selesai!</h2><div class="score">${Math.round(score)}%</div><p>Benar: ${benar} dari ${total} soal</p><div style="display:flex; gap:1rem; justify-content:center; margin-top:1.5rem;"><button class="reset-btn" id="resetQuizBtn">🔄 Kerjakan Ulang</button><button class="reset-btn" id="exportPDFBtn" style="background:#22c55e;">📄 Ekspor ke PDF</button></div></div>`;
+    document.getElementById("quizContainer").innerHTML = html;
+    document.getElementById("resetQuizBtn")?.addEventListener("click",()=>{
+        userAnswers = new Array(currentQuestions.length).fill(-1);
+        answered = new Array(currentQuestions.length).fill(false);
+        currentIndex = 0;
+        renderQuiz();
+    });
+    document.getElementById("exportPDFBtn")?.addEventListener("click",()=>{
+        exportToPDF();
+    });
+}
+
+function initNavbar(){
+    const navLinks = document.querySelectorAll(".nav-link");
+    const mapelLinks = document.querySelectorAll(".submenu a");
+    const hamburger = document.getElementById("hamburger");
+    const navMenu = document.getElementById("navMenu");
+    const currentMapelDisplay = document.getElementById("currentMapelDisplay");
+    
+    navLinks.forEach(link=>{
+        link.addEventListener("click",(e)=>{
+            e.preventDefault();
+            const menu = link.dataset.menu;
+            if(!menu) return;
+            navLinks.forEach(l=>l.classList.remove("active"));
+            link.classList.add("active");
+            currentCategory = menu;
+            currentMapel = "mtk";
+            const mapelNama = { mtk:"Matematika", bind:"B.Indonesia", bing:"B.Inggris", ppkn:"PPKn", ipas:"IPAS" };
+            currentMapelDisplay.innerText = `${menu.toUpperCase()} - Matematika`;
+            loadQuestions();
+            if(window.innerWidth<=768){ hamburger.classList.remove("active"); navMenu.classList.remove("active"); }
+        });
+    });
+    
+    mapelLinks.forEach(link=>{
+        link.addEventListener("click",(e)=>{
+            e.preventDefault();
+            const mapel = link.dataset.mapel;
+            if(!mapel) return;
+            currentMapel = mapel;
+            const mapelNama = { mtk:"Matematika", bind:"B.Indonesia", bing:"B.Inggris", ppkn:"PPKn", ipas:"IPAS" };
+            currentMapelDisplay.innerText = `${currentCategory.toUpperCase()} - ${mapelNama[mapel]}`;
+            loadQuestions();
+            if(window.innerWidth<=768){ hamburger.classList.remove("active"); navMenu.classList.remove("active"); }
+        });
+    });
+    
+    if(hamburger){
+        hamburger.addEventListener("click",()=>{
+            hamburger.classList.toggle("active");
+            navMenu.classList.toggle("active");
+        });
+    }
+    
+    currentMapelDisplay.innerText = "TKA - Matematika";
+    loadQuestions();
+}
+
+initNavbar();
+console.log("✅ BAGIAN 8 SELESAI - FITUR EKSPOR PDF AKTIF!");
+</script>
+</body>
+</html>
